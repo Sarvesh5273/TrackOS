@@ -42,9 +42,6 @@ yarn-error.log*
 *.swp
 *.swo
 
-# prisma
-prisma/migrations/
-
 # screenshots and media
 *.png
 !public/trackos-logo-clean.png
