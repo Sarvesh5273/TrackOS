@@ -483,3 +483,21 @@ rule("P8", "a review is identical from webhook and sync", async () => {
   };
   assert.deepEqual(await run("webhook"), await run("sync"));
 });
+
+rule("P8", "syncing unchanged GitHub data rewrites nothing", async () => {
+  const p = await createProject(users);
+  await githubIntegration(p);
+  setGithub(p.repo, {
+    commits: [ghCommit(`idem-${p.marker}`, "feat: x\n\nCo-authored-by: m <m@example.test>", { parents: 2 })],
+    pulls: [ghPull(1, "feature", { mergedAt: pastMerge(), body: "details" })],
+    issues: [{ id: `idem-issue-${p.marker}`, number: 2, title: "bug", body: "b", state: "open", labels: [{ name: "bug" }], comments: 1,
+      user: { login: "dev" }, created_at: pastMerge(), html_url: "https://github.com/audit/repo/issues/2" }],
+    reviews: { 1: [{ id: `idem-review-${p.marker}`, state: "APPROVED", body: "ok", submitted_at: pastMerge(), user: { login: "dev" } }] },
+  });
+  assert.equal((await sync(p)).status, 200);
+  const first = await rowsOf("evidence_items", p);
+  assert.equal((await sync(p)).status, 200);
+  assert.equal(first.length, 4);
+  // updated_at is maintained by a database trigger, so any rewrite would show
+  assert.deepEqual(await rowsOf("evidence_items", p), first);
+});

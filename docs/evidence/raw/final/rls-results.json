@@ -1,0 +1,407 @@
+{
+  "executed": 80,
+  "passed": 80,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "anon cannot SELECT workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot SELECT tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot INSERT tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot UPDATE tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "anon cannot DELETE tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE workspaces",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE memberships",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE integrations",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE evidence_items",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE manual_evidence",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE reports",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE disputes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE audit_events",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE notifications",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot SELECT tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot INSERT tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot UPDATE tasks",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "case": "authenticated cannot DELETE tasks",
+      "pass": true,
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,494 @@
+{
+  "executed": 48,
+  "passed": 12,
+  "failed": 36,
+  "cases": [
+    {
+      "rule": "P1",
+      "case": "a teammate-confirmed task carries full weight",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 58.82,
+        "member2": 41.18
+      },
+      "observed": {
+        "member": 56.25,
+        "member2": 43.75
+      }
+    },
+    {
+      "rule": "P1",
+      "case": "unconfirmed, unlinked work stays discounted",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P2",
+      "case": "a departed member's split share is not transferred (one category)",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 23.08,
+        "leader": 76.92
+      },
+      "observed": {
+        "member": 50,
+        "leader": 50
+      }
+    },
+    {
+      "rule": "P2",
+      "case": "the uncredited share is stated in the report",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 35
+    },
+    {
+      "rule": "P2",
+      "case": "no transfer across categories with different weights",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 31.03,
+        "leader": 68.97
+      },
+      "observed": {
+        "member": 60,
+        "leader": 40
+      }
+    },
+    {
+      "rule": "P2",
+      "case": "a departed sole assignee's task goes to nobody",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 42.86,
+        "leader": 57.14
+      },
+      "observed": {
+        "member": 60,
+        "leader": 40
+      }
+    },
+    {
+      "rule": "P2",
+      "case": "a commit on a shared task keeps the agreed split after departure",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 31.03,
+        "leader": 68.97
+      },
+      "observed": {
+        "member": 60,
+        "leader": 40
+      }
+    },
+    {
+      "rule": "P3",
+      "case": "reviewer activity does not change scored members' shares",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 75,
+        "member2": 25
+      },
+      "observed": {
+        "member": 96.77,
+        "member2": 3.23
+      }
+    },
+    {
+      "rule": "P3",
+      "case": "reviewer activity stays visible and is labelled as not scored",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 9
+    },
+    {
+      "rule": "P3",
+      "case": "a reviewer as co-author takes nothing from the author",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": {
+        "member": 50,
+        "member2": 50
+      },
+      "observed": {
+        "member": 33.33,
+        "member2": 66.67
+      }
+    },
+    {
+      "rule": "P4",
+      "case": "replaying the old merge does not close a reopened task",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": "in_progress",
+      "observed": "done"
+    },
+    {
+      "rule": "P4",
+      "case": "a task moved back to To do is not restarted by old commits",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": "todo",
+      "observed": "done"
+    },
+    {
+      "rule": "P4",
+      "case": "a redelivered merge webhook does not close a reopened task",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": "in_progress",
+      "observed": "done"
+    },
+    {
+      "rule": "P4",
+      "case": "a new merge after reopening closes the task again",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 1798200569552,
+      "observed": 1798027768516
+    },
+    {
+      "rule": "P4",
+      "case": "a new commit after moving to To do starts the task again",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": "in_progress",
+      "observed": "done"
+    },
+    {
+      "rule": "P5",
+      "case": "a reviewer's sync is refused and nothing is fetched or written",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 403,
+      "observed": 200
+    },
+    {
+      "rule": "P6",
+      "case": "a total GitHub failure is reported and can be retried",
+      "pass": false,
+      "problems": [
+        "sync returned 200: Sync complete: 0 new items."
+      ],
+      "expected": 502,
+      "observed": 200
+    },
+    {
+      "rule": "P6",
+      "case": "a failure fetching only commits is reported",
+      "pass": false,
+      "problems": [
+        "sync returned 200: Sync complete: 1 new item."
+      ],
+      "expected": 502,
+      "observed": 200
+    },
+    {
+      "rule": "P6",
+      "case": "a failure fetching only issues is reported",
+      "pass": false,
+      "problems": [
+        "sync returned 200: Sync complete: 4 new items."
+      ],
+      "expected": 502,
+      "observed": 200
+    },
+    {
+      "rule": "P6",
+      "case": "a failure fetching only reviews is reported",
+      "pass": false,
+      "problems": [
+        "sync returned 200: Sync complete: 4 new items."
+      ],
+      "expected": 502,
+      "observed": 200
+    },
+    {
+      "rule": "P6",
+      "case": "an empty repository is not treated as a failure",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P6",
+      "case": "partially saved results are reported and a retry completes without duplicates",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": true
+    },
+    {
+      "rule": "P6",
+      "case": "a failed task update is not reported as success",
+      "pass": false,
+      "problems": [
+        "sync returned 200"
+      ],
+      "expected": true,
+      "observed": false
+    },
+    {
+      "rule": "P6",
+      "case": "a webhook that cannot save returns an error and can be redelivered",
+      "pass": false,
+      "problems": [
+        "webhook returned 200"
+      ],
+      "expected": true,
+      "observed": false
+    },
+    {
+      "rule": "P6",
+      "case": "webhooks are still ingested after a failed manual sync",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 1,
+      "observed": 0
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when an assignee is removed",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the confirmer becomes the assignee",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the size changes",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the category changes",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the title changes",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the description changes",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the link changes",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is kept when the card is reordered",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is kept when the due date changes",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is kept when an unchanged form is saved again",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is cleared when the leader changes the split",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is kept while a split is only proposed, then cleared on approval",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly deep-equal:"
+      ],
+      "expected": [],
+      "observed": [
+        "f5e4cdad-3ccd-4546-a51a-71652661e617"
+      ]
+    },
+    {
+      "rule": "P7",
+      "case": "confirmation is kept when the split is set to the current equal split",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P7",
+      "case": "a new assignee's work is reported as self-reported",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": "self_reported",
+      "observed": "teammate"
+    },
+    {
+      "rule": "P8",
+      "case": "merge commit is weighted 0.2 and stays identical: webhook then sync",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 0.2,
+      "observed": 1
+    },
+    {
+      "rule": "P8",
+      "case": "ordinary commit titled like a merge keeps weight 1.0: webhook then sync",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P8",
+      "case": "merge commit is weighted 0.2 and stays identical: sync then webhook",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P8",
+      "case": "ordinary commit titled like a merge keeps weight 1.0: sync then webhook",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P8",
+      "case": "a previously stored wrong weight is corrected by the next sync",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 0.2,
+      "observed": 1
+    },
+    {
+      "rule": "P8",
+      "case": "if commit details cannot be fetched the webhook saves nothing and reports failure",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": 502,
+      "observed": 200
+    },
+    {
+      "rule": "P8",
+      "case": "a stale PR webhook cannot undo a recorded merge",
+      "pass": false,
+      "problems": [
+        "Expected values to be strictly equal:"
+      ],
+      "expected": true,
+      "observed": false
+    },
+    {
+      "rule": "P8",
+      "case": "a review is identical from webhook and sync",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "rule": "P8",
+      "case": "syncing unchanged GitHub data rewrites nothing",
+      "pass": true,
+      "problems": []
+    }
+  ]
+}

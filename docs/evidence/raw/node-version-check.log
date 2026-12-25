@@ -1,0 +1,5 @@
+== node:20-alpine
+⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+v20.20.2 createClient THREW: Node.js detected but native WebSocket not found.
+== node:22-alpine
+v22.23.3 createClient OK
