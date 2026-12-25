@@ -337,6 +337,7 @@ export default function ReportTab({ ctx, tasks, onWorkspaceChange, toast }: Prop
           <SectionTitle
             icon={<MessageSquareWarning className="w-4 h-4" />}
             action={
+              canEdit &&
               !showIssueForm && (
                 <button onClick={() => setShowIssueForm(true)} className="text-xs text-purple-300 hover:text-purple-200">
                   Raise an issue
@@ -375,7 +376,7 @@ export default function ReportTab({ ctx, tasks, onWorkspaceChange, toast }: Prop
                   taskKey={taskKey}
                   tasks={tasks}
                   isLeader={isLeader}
-                  isMine={d.created_by === currentUserId}
+                  isMine={canEdit && d.created_by === currentUserId}
                   workspaceId={workspace.id}
                   onChanged={load}
                   toast={toast}

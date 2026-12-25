@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(_request: Request, { params }: { params: { id: string; evidenceId: string } }) {
   return handle(async () => {
-    const { admin, user } = await requireMember(params.id);
+    const { admin, user } = await requireMember(params.id, { edit: true });
     assertWorkspaceOpen(await loadWorkspace(admin, params.id));
     if (!isUuid(params.evidenceId)) throw new HttpError(404, "Item not found.");
 

@@ -541,7 +541,7 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
                 </p>
               )}
             </div>
-            {!iAmAssignee && !readOnly && (
+            {!iAmAssignee && editable && (
               <button
                 onClick={() => toggleConfirm(!confirmedByMe)}
                 disabled={confirmBusy}

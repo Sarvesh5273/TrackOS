@@ -111,10 +111,12 @@ export default function ActivityTab({ ctx, evidence, integration, syncing, onSyn
             {integration.last_synced_at ? `synced ${formatDateTime(integration.last_synced_at)}` : "not synced yet"}
             {integration.status === "error" && <span className="text-red-300"> · last sync failed</span>}
           </span>
-          <button onClick={onSync} disabled={syncing} className={cn(secondaryButton, "py-1.5 text-xs")}>
-            <RefreshCw className={cn("w-3.5 h-3.5", syncing && "animate-spin")} />
-            {syncing ? "Syncing..." : "Sync now"}
-          </button>
+          {ctx.canEdit && (
+            <button onClick={onSync} disabled={syncing} className={cn(secondaryButton, "py-1.5 text-xs")}>
+              <RefreshCw className={cn("w-3.5 h-3.5", syncing && "animate-spin")} />
+              {syncing ? "Syncing..." : "Sync now"}
+            </button>
+          )}
         </div>
       )}
 
@@ -171,6 +173,7 @@ export default function ActivityTab({ ctx, evidence, integration, syncing, onSyn
             );
             const confirmations = ((e.metadata as any)?.confirmations || []) as { userId: string }[];
             const canConfirm =
+              ctx.canEdit &&
               !readOnly &&
               e.source === "manual" &&
               e.actor_id &&

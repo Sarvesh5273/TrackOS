@@ -36,7 +36,7 @@ const createSchema = z.object({
 
 export async function POST(request: Request, { params }: { params: { id: string } }) {
   return handle(async () => {
-    const { admin, user } = await requireMember(params.id);
+    const { admin, user } = await requireMember(params.id, { edit: true });
     const input = await readJson(request, createSchema);
 
     const { data, error } = await admin
@@ -75,7 +75,7 @@ const updateSchema = z.object({
 
 export async function PUT(request: Request, { params }: { params: { id: string } }) {
   return handle(async () => {
-    const { admin, user, isLeader } = await requireMember(params.id);
+    const { admin, user, isLeader } = await requireMember(params.id, { edit: true });
     const input = await readJson(request, updateSchema);
     if (!isUuid(input.disputeId)) throw new HttpError(404, "Issue not found.");
 

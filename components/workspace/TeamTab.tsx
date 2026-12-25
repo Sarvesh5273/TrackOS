@@ -218,10 +218,12 @@ export default function TeamTab({
                 {integration.error_message && ` · ${integration.error_message}`}
               </p>
               <div className="flex flex-wrap gap-2">
-                <button onClick={onSync} disabled={syncing} className={cn(primaryButton, "py-1.5 text-xs")}>
-                  <RefreshCw className={cn("w-3.5 h-3.5", syncing && "animate-spin")} />
-                  {syncing ? "Syncing..." : "Sync now"}
-                </button>
+                {canEdit && (
+                  <button onClick={onSync} disabled={syncing} className={cn(primaryButton, "py-1.5 text-xs")}>
+                    <RefreshCw className={cn("w-3.5 h-3.5", syncing && "animate-spin")} />
+                    {syncing ? "Syncing..." : "Sync now"}
+                  </button>
+                )}
                 <button onClick={() => setShowWebhook(true)} className={cn(secondaryButton, "py-1.5 text-xs")}>
                   <Webhook className="w-3.5 h-3.5" />
                   Auto-sync (webhook)
@@ -594,7 +596,7 @@ function InviteModal({
             className={inputClass}
           >
             <option value="member">Member: works on tasks and earns credit</option>
-            <option value="reviewer">Reviewer (professor, TA, mentor): view only, can confirm work</option>
+            <option value="reviewer">Reviewer (professor, TA, mentor): view only</option>
           </select>
         </Field>
         {!link ? (

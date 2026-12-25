@@ -19,8 +19,7 @@ export const dynamic = "force-dynamic";
 type Params = { params: { id: string; taskId: string } };
 
 async function setConfirmation(params: Params["params"], confirm: boolean) {
-  // Reviewers (e.g. a TA) can confirm too
-  const { admin, user } = await requireMember(params.id);
+  const { admin, user } = await requireMember(params.id, { edit: true });
   const workspace = await loadWorkspace(admin, params.id);
   assertWorkspaceOpen(workspace);
   const task = await loadTask(admin, params.id, params.taskId);
@@ -42,9 +41,11 @@ async function setConfirmation(params: Params["params"], confirm: boolean) {
     .update({ confirmed_by: next })
     .eq("id", task.id)
     .eq("workspace_id", params.id)
+    .eq("updated_at", task.updated_at)
     .select("*")
-    .single();
+    .maybeSingle();
   if (error) throw dbError(error);
+  if (!data) throw new HttpError(409, "This task just changed. Reload it and confirm again.");
 
   await audit(admin, {
     actorId: user.id,
