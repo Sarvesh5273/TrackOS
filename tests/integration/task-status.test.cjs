@@ -165,15 +165,10 @@ scenario("status-deny", "outsider and anonymous callers cannot change task statu
   await assertDeniedPatch(p, null, task.id, { status: "done" }, 401, obs);
 });
 
-scenario("status-unchanged", "non-status PATCH by unassigned member is not silently blocked before Finding 2 policy", async (obs) => {
+scenario("status-unchanged", "unassigned member cannot edit non-status fields on another person's task under Phase 5 rules", async (obs) => {
   const p = await teamProject();
   const task = await createTask(p, { status: "todo", assignee_ids: [users.alice.id], created_by: users.alice.id });
-  const res = await api(users.bob, "PATCH", `${base(p)}/tasks/${task.id}`, { status: "todo", dueDate: "2030-06-01" });
-  obs.status = res.status;
-  assert.equal(res.status, 200);
-  const row = await reload("tasks", task.id);
-  assert.equal(row.status, "todo");
-  assert.equal(row.due_date, "2030-06-01");
+  await assertDeniedPatch(p, users.bob, task.id, { status: "todo", dueDate: "2030-06-01" }, 403, obs);
 });
 
 // ============================== Allowed status edits ==============================

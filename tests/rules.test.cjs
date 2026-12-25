@@ -155,7 +155,14 @@ test("collections within the limit are still validated item by item", () => {
   assert.equal(schema.safeParse(["00000000-0000-4000-8000-000000000000"]).success, true);
 });
 
-const { canChangeTaskStatus } = load("lib/tasks.ts");
+const {
+  canChangeTaskCreditFields,
+  canChangeTaskStatus,
+  canDeleteTask,
+  canEditTask,
+  createTaskPermissionError,
+  deleteTaskPermissionError,
+} = load("lib/tasks.ts");
 const { summarizeFormerMemberCredit } = load("lib/reports/types.ts");
 
 test("only a leader or a current assignee may change a task's status", () => {
@@ -243,4 +250,45 @@ test("former-member credit summary derives points and shares strictly from store
     formerTasksCount: 0,
     formerTaskPoints: 0,
   });
+});
+
+test("Phase 5 task authorization helpers enforce creation, editing, credit-field, and deletion rules", () => {
+  const leader = { userId: "leader", isLeader: true, canEdit: true };
+  const alice = { userId: "alice", isLeader: false, canEdit: true };
+  const bob = { userId: "bob", isLeader: false, canEdit: true };
+  const rita = { userId: "rita", isLeader: false, canEdit: false };
+
+  // Edit / credit-field rules
+  assert.equal(canEditTask({ assignee_ids: ["alice"] }, leader), true);
+  assert.equal(canEditTask({ assignee_ids: ["alice"] }, alice), true);
+  assert.equal(canEditTask({ assignee_ids: ["alice"] }, bob), false);
+  assert.equal(canEditTask({ assignee_ids: [] }, bob), false);
+  assert.equal(canEditTask({ assignee_ids: ["alice"] }, rita), false);
+  assert.equal(canChangeTaskCreditFields(leader), true);
+  assert.equal(canChangeTaskCreditFields(alice), false);
+  assert.equal(canChangeTaskCreditFields(rita), false);
+
+  // Creation rules
+  assert.equal(createTaskPermissionError({ status: "todo", assigneeIds: [] }, bob), null);
+  assert.equal(createTaskPermissionError({ status: "todo", assigneeIds: ["bob"] }, bob), null);
+  assert.equal(createTaskPermissionError({ status: "done", assigneeIds: ["bob"] }, bob), null);
+  assert.ok(createTaskPermissionError({ status: "done", assigneeIds: [] }, bob));
+  assert.ok(createTaskPermissionError({ status: "todo", assigneeIds: ["alice"] }, bob));
+  assert.ok(createTaskPermissionError({ status: "todo", assigneeIds: ["bob", "alice"] }, bob));
+  assert.equal(createTaskPermissionError({ status: "done", assigneeIds: [] }, leader), null);
+  assert.equal(createTaskPermissionError({ status: "todo", assigneeIds: ["alice", "bob"] }, leader), null);
+  assert.ok(createTaskPermissionError({ status: "todo", assigneeIds: [] }, rita));
+
+  // Deletion rules
+  assert.equal(canDeleteTask({ status: "todo", created_by: "bob", assignee_ids: ["bob"] }, bob), true);
+  assert.equal(canDeleteTask({ status: "in_progress", created_by: "bob", assignee_ids: [] }, bob), true);
+  assert.equal(canDeleteTask({ status: "done", created_by: "bob", assignee_ids: ["bob"] }, bob), false);
+  assert.equal(canDeleteTask({ status: "todo", created_by: "bob", assignee_ids: ["alice"] }, bob), false);
+  assert.equal(canDeleteTask({ status: "todo", created_by: "bob", assignee_ids: ["bob", "alice"] }, bob), false);
+  assert.equal(canDeleteTask({ status: "todo", created_by: "leader", assignee_ids: ["bob"] }, bob), false);
+  assert.equal(canDeleteTask({ status: "done", created_by: "bob", assignee_ids: ["bob"] }, leader), true);
+  assert.equal(canDeleteTask({ status: "todo", created_by: "bob", assignee_ids: ["bob", "alice"] }, leader), true);
+  assert.equal(canDeleteTask({ status: "todo", created_by: "rita", assignee_ids: [] }, rita), false);
+  assert.match(deleteTaskPermissionError({ status: "done", created_by: "bob", assignee_ids: ["bob"] }, bob), /completed/i);
+  assert.match(deleteTaskPermissionError({ status: "todo", created_by: "bob", assignee_ids: ["bob", "alice"] }, bob), /another teammate/i);
 });

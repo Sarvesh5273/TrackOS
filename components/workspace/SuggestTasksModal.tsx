@@ -82,7 +82,12 @@ export default function SuggestTasksModal({
         },
       });
       onAdded(data.tasks);
-      toast(`Added ${data.tasks.length} tasks to To do. Assign people when you're ready.`, "success");
+      toast(
+        ctx.isLeader
+          ? `Added ${data.tasks.length} tasks to To do. Assign people when you're ready.`
+          : `Added ${data.tasks.length} unassigned tasks to To do. The leader can assign them.`,
+        "success"
+      );
       onClose();
     } catch (err: any) {
       setError(err.message);

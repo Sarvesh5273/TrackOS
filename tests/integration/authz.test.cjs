@@ -35,6 +35,7 @@ async function fixture(actorName) {
   const actor = users[actorName] || users.outsider;
   const { member, member2, leader, reviewer } = users;
   p.openTask = await createTask(p, { status: "todo", assignee_ids: [member.id, member2.id], created_by: member.id });
+  p.ownOpenTask = await createTask(p, { status: "todo", assignee_ids: [member.id], created_by: member.id });
   p.doneTask = await createTask(p, { assignee_ids: [member2.id], confirmed_by: [member.id, leader.id, reviewer.id], created_by: leader.id });
   p.unconfirmedTask = await createTask(p, { assignee_ids: [member2.id], created_by: leader.id });
   p.manual = await insert("evidence_items", evidenceRow(p, { source: "manual", actor_id: member2.id, verification_state: "manual_submitted", event_type: "manual" }));
@@ -62,7 +63,7 @@ const ENDPOINTS = [
   ["GET tasks", "read", "GET", (p) => `${base(p)}/tasks`],
   ["POST tasks", "edit", "POST", (p) => `${base(p)}/tasks`, () => ({ title: "new" }), (b, a) => a.tasks.length === b.tasks.length + 1],
   ["PATCH task", "edit", "PATCH", (p) => `${base(p)}/tasks/${p.openTask.id}`, () => ({ title: "edited" }), changed("tasks")],
-  ["DELETE task (creator or leader)", "edit", "DELETE", (p) => `${base(p)}/tasks/${p.openTask.id}`, null, (b, a) => a.tasks.length === b.tasks.length - 1],
+  ["DELETE task (creator or leader)", "edit", "DELETE", (p) => `${base(p)}/tasks/${p.ownOpenTask.id}`, null, (b, a) => a.tasks.length === b.tasks.length - 1],
   ["POST task split", "edit", "POST", (p) => `${base(p)}/tasks/${p.openTask.id}/split`, () => ({ action: "propose", split: { [users.member.id]: 70, [users.member2.id]: 30 } }), changed("tasks")],
   ["POST task confirm", "edit", "POST", (p) => `${base(p)}/tasks/${p.unconfirmedTask.id}/confirm`, null, changed("tasks")],
   ["DELETE task confirm", "edit", "DELETE", (p) => `${base(p)}/tasks/${p.doneTask.id}/confirm`, null, changed("tasks")],

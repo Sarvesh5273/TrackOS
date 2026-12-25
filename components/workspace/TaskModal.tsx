@@ -20,7 +20,9 @@ import {
   STATUS_LABELS,
   TASK_SIZES,
   TASK_STATUSES,
-  canChangeTaskStatus,
+  canChangeTaskCreditFields,
+  canDeleteTask,
+  canEditTask,
   effectiveSplit,
   equalSplit,
   formatTaskRef,
@@ -118,10 +120,23 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
       .catch(() => setHistory([]));
   }, [historyOpen, current, history, workspace.id]);
 
-  const toggleAssignee = (id: string) =>
+  const toggleAssignee = (id: string) => {
+    if (isNew) {
+      if (!editable) return;
+      if (!isLeader && id !== currentUserId) return;
+      setAssignees((prev) => {
+        const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+        if (!isLeader && next.length === 0 && status === "done") setStatus("todo");
+        return next;
+      });
+      return;
+    }
+    if (!canChangeCreditFields) return;
     setAssignees((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
 
   const handleSave = async () => {
+    if (!canEditCurrentTask) return;
     if (!title.trim()) {
       setError("Give the task a title.");
       return;
@@ -150,12 +165,12 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
         const patch: Record<string, unknown> = {};
         if (title.trim() !== current.title) patch.title = title.trim();
         if ((description.trim() || null) !== (current.description || null)) patch.description = description.trim() || null;
-        if (canChangeStatus && status !== current.status) patch.status = status;
-        if (category !== current.category) patch.category = category;
-        if (size !== current.size) patch.size = size;
+        if (canEditCurrentTask && status !== current.status) patch.status = status;
+        if (canChangeCreditFields && category !== current.category) patch.category = category;
+        if (canChangeCreditFields && size !== current.size) patch.size = size;
         if ((dueDate || null) !== (current.due_date || null)) patch.dueDate = dueDate || null;
         if ((link.trim() || null) !== (current.link || null)) patch.link = link.trim() || null;
-        if (assigneesChanged) patch.assigneeIds = assignees;
+        if (canChangeCreditFields && assigneesChanged) patch.assigneeIds = assignees;
         if (Object.keys(patch).length === 0) {
           onClose();
           return;
@@ -165,7 +180,9 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
           json: patch,
         });
         onSaved(data.task);
-        if (assigneesChanged && isCustomSplit(current)) toast("People changed, so the split went back to equal.", "info");
+        if (canChangeCreditFields && assigneesChanged && isCustomSplit(current)) {
+          toast("People changed, so the split went back to equal.", "info");
+        }
         onClose();
       }
     } catch (err: any) {
@@ -231,13 +248,14 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
   const draftTotal = Object.values(splitDraft).reduce((s, v) => s + (Number(v) || 0), 0);
   const draftError = editingSplit && current ? validateSplit(current.assignee_ids, splitDraft) : null;
   const proposal = current?.split_proposal || null;
+  const actor = { userId: currentUserId, isLeader, canEdit };
   const iAmAssignee = !!current?.assignee_ids.includes(currentUserId);
-  const canChangeStatus = isNew
-    ? editable
-    : editable && !!current && canChangeTaskStatus(current, { userId: currentUserId, isLeader, canEdit });
+  const canEditCurrentTask = isNew ? editable : editable && !!current && canEditTask(current, actor);
+  const canChangeCreditFields = isNew ? editable : editable && canChangeTaskCreditFields(actor);
   const verified = current ? isTaskVerified(current, verifyingTaskLinks(current, linked).length) : false;
   const confirmedByMe = !!current?.confirmed_by?.includes(currentUserId);
-  const canDelete = !!current && editable && (isLeader || current.created_by === currentUserId);
+  const canDelete = !!current && editable && canDeleteTask(current, actor);
+  const memberNewUnassigned = isNew && !isLeader && !assignees.includes(currentUserId);
 
   const assignableIds = useMemo(() => {
     const ids = new Set(contributors.map((m) => m.userId));
@@ -261,9 +279,9 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
             </button>
           )}
           <button onClick={onClose} className={secondaryButton}>
-            {editable ? "Cancel" : "Close"}
+            {canEditCurrentTask ? "Cancel" : "Close"}
           </button>
-          {editable && (
+          {canEditCurrentTask && (
             <button onClick={handleSave} disabled={saving} className={primaryButton}>
               {saving && <Spinner />}
               {isNew ? "Add task" : "Save"}
@@ -279,14 +297,20 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
           </p>
         )}
 
+        {editable && !isNew && !canEditCurrentTask && (
+          <p className="text-xs text-zinc-400 bg-zinc-900/70 border border-zinc-800 rounded-lg px-3 py-2">
+            View only: only the project leader or a current assignee can edit this task.
+          </p>
+        )}
+
         <Field label="Title" htmlFor="task-title">
           <input
             id="task-title"
             autoFocus={isNew}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && editable && handleSave()}
-            disabled={!editable}
+            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && canEditCurrentTask && handleSave()}
+            disabled={!canEditCurrentTask}
             maxLength={200}
             placeholder="e.g. Build the login page"
             className={inputClass}
@@ -299,7 +323,7 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            disabled={!editable}
+            disabled={!canEditCurrentTask}
             maxLength={5000}
             className={cn(inputClass, "resize-y")}
           />
@@ -309,28 +333,38 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
           <Field
             label="Status"
             htmlFor="task-status"
-            hint={editable && !isNew && !canChangeStatus ? "Only the leader or a current assignee can change status." : undefined}
+            hint={
+              editable && !isNew && !canEditCurrentTask
+                ? "Only the leader or a current assignee can change status."
+                : memberNewUnassigned
+                ? "Assign yourself to log a completed task."
+                : undefined
+            }
           >
             <select
               id="task-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              disabled={!canChangeStatus}
+              disabled={!canEditCurrentTask}
               className={inputClass}
             >
               {TASK_STATUSES.map((s) => (
-                <option key={s} value={s}>
+                <option key={s} value={s} disabled={memberNewUnassigned && s === "done"}>
                   {STATUS_LABELS[s]}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Type of work" htmlFor="task-category">
+          <Field
+            label="Type of work"
+            htmlFor="task-category"
+            hint={!isNew && canEditCurrentTask && !canChangeCreditFields ? "Only the leader can change task type." : undefined}
+          >
             <select
               id="task-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as ContributionCategory)}
-              disabled={!editable}
+              disabled={!canChangeCreditFields}
               className={inputClass}
             >
               {CATEGORY_IDS.map((c) => (
@@ -346,23 +380,30 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              disabled={!editable}
+              disabled={!canEditCurrentTask}
               className={inputClass}
             />
           </Field>
         </div>
 
-        <Field label="Size" hint="Small = a few hours, Medium = about a day, Large = 2-3 days. Bigger tasks earn more credit.">
+        <Field
+          label="Size"
+          hint={
+            !isNew && canEditCurrentTask && !canChangeCreditFields
+              ? "Only the leader can change size on an existing task."
+              : "Small = a few hours, Medium = about a day, Large = 2-3 days. Bigger tasks earn more credit."
+          }
+        >
           <div role="radiogroup" aria-label="Size" className="inline-flex rounded-lg border border-zinc-800 p-0.5 bg-black">
             {TASK_SIZES.map((s) => (
               <button
                 key={s}
                 role="radio"
                 aria-checked={size === s}
-                disabled={!editable}
+                disabled={!canChangeCreditFields}
                 onClick={() => setSize(s)}
                 className={cn(
-                  "px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                  "px-3 py-1.5 text-xs font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
                   size === s ? "bg-purple-600 text-white" : "text-zinc-400 hover:text-white"
                 )}
               >
@@ -372,20 +413,34 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
           </div>
         </Field>
 
-        <Field label="People on this task" hint={assignees.length > 1 ? "Credit is shared equally unless you set a custom split." : undefined}>
+        <Field
+          label="People on this task"
+          hint={
+            isNew && editable && !isLeader
+              ? "Assign to yourself or leave unassigned. Only the leader can assign other teammates or create shared tasks."
+              : !isNew && canEditCurrentTask && !canChangeCreditFields
+              ? "Only the leader can change who is on an existing task."
+              : assignees.length > 1
+              ? "Credit is shared equally unless you set a custom split."
+              : undefined
+          }
+        >
           <div className="flex flex-wrap gap-2">
             {assignableIds.map((id) => {
               const m = members.find((x) => x.userId === id);
               const on = assignees.includes(id);
+              const canToggleThis = isNew
+                ? editable && (isLeader || id === currentUserId)
+                : canChangeCreditFields;
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={on}
-                  disabled={!editable}
+                  disabled={!canToggleThis}
                   onClick={() => toggleAssignee(id)}
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-full border pl-1 pr-3 py-1 text-xs transition-colors",
+                    "inline-flex items-center gap-2 rounded-full border pl-1 pr-3 py-1 text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
                     on
                       ? "border-purple-500/50 bg-purple-500/15 text-white"
                       : "border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-white"
@@ -406,7 +461,7 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
             type="url"
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            disabled={!editable}
+            disabled={!canEditCurrentTask}
             placeholder="https://"
             className={inputClass}
           />

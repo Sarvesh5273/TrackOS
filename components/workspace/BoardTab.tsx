@@ -84,8 +84,8 @@ export default function BoardTab({ ctx, tasks, setTasks, tasksReady, evidence, o
   const moveTask = async (taskId: string, status: TaskStatus, beforeId: string | null) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
-    if (task.status !== status && !canMoveStatus(task)) {
-      toast("Only the project leader or a current assignee can change a task's status.", "error");
+    if (!canMoveStatus(task)) {
+      toast("Only the project leader or a current assignee can edit or move this task.", "error");
       return;
     }
     const column = tasks.filter((t) => t.status === status && t.id !== taskId).sort((a, b) => a.position - b.position);

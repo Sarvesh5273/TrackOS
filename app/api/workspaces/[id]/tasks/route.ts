@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  HttpError,
   assertWorkspaceOpen,
   audit,
   dbError,
@@ -11,7 +12,7 @@ import {
 import { assertAssignable, createTasksBody, type CreateTaskInput } from "@/lib/api/taskInput";
 import { maxPositions, statusTimestamps } from "@/lib/api/taskStore";
 import { loadTasks } from "@/lib/reports/build";
-import { formatTaskRef, taskKeyOf } from "@/lib/tasks";
+import { createTaskPermissionError, formatTaskRef, taskKeyOf } from "@/lib/tasks";
 import type { Task, TaskStatus } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -26,12 +27,18 @@ export async function GET(_request: Request, { params }: { params: { id: string 
 
 export async function POST(request: Request, { params }: { params: { id: string } }) {
   return handle(async () => {
-    const { admin, user } = await requireMember(params.id, { edit: true });
+    const { admin, user, isLeader, canEdit } = await requireMember(params.id, { edit: true });
     const workspace = await loadWorkspace(admin, params.id);
     assertWorkspaceOpen(workspace);
 
     const body = await readJson(request, createTasksBody);
     const inputs: CreateTaskInput[] = "tasks" in body ? body.tasks : [body];
+
+    const actor = { userId: user.id, isLeader, canEdit };
+    for (const t of inputs) {
+      const denied = createTaskPermissionError(t, actor);
+      if (denied) throw new HttpError(403, denied);
+    }
 
     const allAssignees = inputs.flatMap((t) => t.assigneeIds || []);
     await assertAssignable(admin, params.id, allAssignees);

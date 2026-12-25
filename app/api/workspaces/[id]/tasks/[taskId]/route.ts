@@ -11,7 +11,13 @@ import {
 } from "@/lib/api/auth";
 import { assertAssignable, updateTaskSchema } from "@/lib/api/taskInput";
 import { loadTask, statusTimestamps } from "@/lib/api/taskStore";
-import { canChangeTaskStatus, formatTaskRef, taskKeyOf } from "@/lib/tasks";
+import {
+  canChangeTaskCreditFields,
+  canEditTask,
+  deleteTaskPermissionError,
+  formatTaskRef,
+  taskKeyOf,
+} from "@/lib/tasks";
 import type { Task } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -39,12 +45,30 @@ export async function PATCH(request: Request, { params }: Params) {
     const task = await loadTask(admin, params.id, params.taskId);
     const input = await readJson(request, updateTaskSchema);
 
-    if (
-      input.status !== undefined &&
-      input.status !== task.status &&
-      !canChangeTaskStatus(task, { userId: user.id, isLeader, canEdit })
-    ) {
-      throw new HttpError(403, "Only the project leader or a current assignee can change a task's status.");
+    const actor = { userId: user.id, isLeader, canEdit };
+    if (!canEditTask(task, actor)) {
+      throw new HttpError(403, "Only the project leader or a current assignee can edit this task.");
+    }
+
+    let nextAssignees: string[] | undefined;
+    if (input.assigneeIds !== undefined) {
+      const currentIds = Array.from(new Set(task.assignee_ids || []));
+      const requestedIds = Array.from(new Set(input.assigneeIds));
+      const assigneesChanged =
+        requestedIds.length !== currentIds.length || requestedIds.some((id) => !currentIds.includes(id));
+      if (assigneesChanged) {
+        if (!canChangeTaskCreditFields(actor)) {
+          throw new HttpError(403, "Only the project leader can change a task's assignees.");
+        }
+        nextAssignees = await assertAssignable(admin, params.id, requestedIds);
+      }
+    }
+
+    if (input.size !== undefined && input.size !== task.size && !canChangeTaskCreditFields(actor)) {
+      throw new HttpError(403, "Only the project leader can change a task's size.");
+    }
+    if (input.category !== undefined && input.category !== task.category && !canChangeTaskCreditFields(actor)) {
+      throw new HttpError(403, "Only the project leader can change a task's category.");
     }
 
     const patch: Partial<Task> = {};
@@ -61,16 +85,11 @@ export async function PATCH(request: Request, { params }: Params) {
       Object.assign(patch, statusTimestamps(task, input.status, new Date().toISOString()));
     }
 
-    if (input.assigneeIds !== undefined) {
-      const ids = await assertAssignable(admin, params.id, input.assigneeIds);
-      const changed =
-        ids.length !== task.assignee_ids.length || ids.some((id) => !task.assignee_ids.includes(id));
-      if (changed) {
-        patch.assignee_ids = ids;
-        // A custom split only makes sense for the people it was agreed with
-        patch.split = null;
-        patch.split_proposal = null;
-      }
+    if (nextAssignees !== undefined) {
+      patch.assignee_ids = nextAssignees;
+      // A custom split only makes sense for the people it was agreed with
+      patch.split = null;
+      patch.split_proposal = null;
     }
 
     // A teammate confirmed the task as it was. If the people or the work change,
@@ -124,14 +143,13 @@ export async function PATCH(request: Request, { params }: Params) {
 
 export async function DELETE(_request: Request, { params }: Params) {
   return handle(async () => {
-    const { admin, user, isLeader } = await requireMember(params.id, { edit: true });
+    const { admin, user, isLeader, canEdit } = await requireMember(params.id, { edit: true });
     const workspace = await loadWorkspace(admin, params.id);
     assertWorkspaceOpen(workspace);
     const task = await loadTask(admin, params.id, params.taskId);
 
-    if (!isLeader && task.created_by !== user.id) {
-      throw new HttpError(403, "Only the person who created this task or the leader can delete it.");
-    }
+    const denied = deleteTaskPermissionError(task, { userId: user.id, isLeader, canEdit });
+    if (denied) throw new HttpError(403, denied);
 
     const { error } = await admin.from("tasks").delete().eq("id", task.id).eq("workspace_id", params.id);
     if (error) throw dbError(error);

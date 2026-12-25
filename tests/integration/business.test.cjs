@@ -334,23 +334,23 @@ async function confirmedTask() {
   });
   return { p, task };
 }
-const patch = async (p, task, body) => {
-  const res = await api(users.member, "PATCH", `${base(p)}/tasks/${task.id}`, body);
+const patch = async (p, task, body, actor = users.member) => {
+  const res = await api(actor, "PATCH", `${base(p)}/tasks/${task.id}`, body);
   assert.equal(res.status, 200, JSON.stringify(res.data));
 };
 const MATERIAL = [
-  ["an assignee is removed", () => ({ assigneeIds: [users.member.id] })],
-  ["the confirmer becomes the assignee", () => ({ assigneeIds: [users.leader.id] })],
-  ["the size changes", () => ({ size: "L" })],
-  ["the category changes", () => ({ category: "design" })],
-  ["the title changes", () => ({ title: "Different work" })],
-  ["the description changes", () => ({ description: "Different description" })],
-  ["the link changes", () => ({ link: "https://example.test/b" })],
+  ["an assignee is removed", () => ({ assigneeIds: [users.member.id] }), () => users.leader],
+  ["the confirmer becomes the assignee", () => ({ assigneeIds: [users.leader.id] }), () => users.leader],
+  ["the size changes", () => ({ size: "L" }), () => users.leader],
+  ["the category changes", () => ({ category: "design" }), () => users.leader],
+  ["the title changes", () => ({ title: "Different work" }), () => users.member],
+  ["the description changes", () => ({ description: "Different description" }), () => users.member],
+  ["the link changes", () => ({ link: "https://example.test/b" }), () => users.member],
 ];
-for (const [name, body] of MATERIAL) {
+for (const [name, body, actor] of MATERIAL) {
   rule("P7", `confirmation is cleared when ${name}`, async () => {
     const { p, task } = await confirmedTask();
-    await patch(p, task, body());
+    await patch(p, task, body(), actor());
     assert.deepEqual((await reload("tasks", task.id)).confirmed_by, []);
   });
 }
@@ -392,7 +392,7 @@ rule("P7", "confirmation is kept when the split is set to the current equal spli
 rule("P7", "a new assignee's work is reported as self-reported", async () => {
   const p = await createProject(users);
   const task = await createTask(p, { assignee_ids: [users.member2.id], confirmed_by: [users.leader.id] });
-  await patch(p, task, { assigneeIds: [users.member.id] });
+  await patch(p, task, { assigneeIds: [users.member.id] }, users.leader);
   assert.equal((await report(p)).scoring_logic.tasks[0].verification, "self_reported");
 });
 

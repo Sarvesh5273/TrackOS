@@ -168,15 +168,75 @@ export function sameSplit(a: Split, b: Split): boolean {
 }
 
 // ============================================
-// Status helpers
+// Status & authorization helpers
 // ============================================
-/** Only the project leader or a current assignee may change a task's status. */
-export function canChangeTaskStatus(
-  task: Pick<Task, "assignee_ids">,
-  actor: { userId: string; isLeader: boolean; canEdit: boolean }
-): boolean {
+export interface TaskActor {
+  userId: string;
+  isLeader: boolean;
+  canEdit: boolean;
+}
+
+/** Only the project leader or a current assignee (with edit access) may edit or move an existing task. */
+export function canEditTask(task: Pick<Task, "assignee_ids">, actor: TaskActor): boolean {
   if (!actor.canEdit) return false;
   return actor.isLeader || (task.assignee_ids || []).includes(actor.userId);
+}
+
+/** Only the project leader or a current assignee may change a task's status. */
+export function canChangeTaskStatus(task: Pick<Task, "assignee_ids">, actor: TaskActor): boolean {
+  return canEditTask(task, actor);
+}
+
+/** Only the project leader may change credit-affecting fields (assignees, size, category) on an existing task. */
+export function canChangeTaskCreditFields(actor: TaskActor): boolean {
+  return actor.canEdit && actor.isLeader;
+}
+
+/**
+ * Validates whether `actor` may create a task with the requested status and assignees.
+ * Returns null if permitted, or an error message if forbidden.
+ */
+export function createTaskPermissionError(
+  input: { status?: TaskStatus; assigneeIds?: string[] },
+  actor: TaskActor
+): string | null {
+  if (!actor.canEdit) return "Reviewers can view the project but can't change it.";
+  if (actor.isLeader) return null;
+  const assignees = Array.from(new Set(input.assigneeIds || []));
+  if (assignees.some((id) => id !== actor.userId)) {
+    return "Only the project leader can assign other teammates or create shared tasks.";
+  }
+  if ((input.status || "todo") === "done" && assignees.length === 0) {
+    return "Members can only log a completed task when it is assigned to themselves.";
+  }
+  return null;
+}
+
+/**
+ * Validates whether `actor` may delete `task`.
+ * Returns null if permitted, or an error message if forbidden.
+ */
+export function deleteTaskPermissionError(
+  task: Pick<Task, "status" | "created_by" | "assignee_ids">,
+  actor: TaskActor
+): string | null {
+  if (!actor.canEdit) return "Reviewers can view the project but can't change it.";
+  if (actor.isLeader) return null;
+  if (task.status === "done") return "Only the project leader can delete completed tasks.";
+  if (task.created_by !== actor.userId) {
+    return "Only the person who created this task or the leader can delete it.";
+  }
+  if ((task.assignee_ids || []).some((id) => id !== actor.userId)) {
+    return "You can't delete a task assigned to another teammate.";
+  }
+  return null;
+}
+
+export function canDeleteTask(
+  task: Pick<Task, "status" | "created_by" | "assignee_ids">,
+  actor: TaskActor
+): boolean {
+  return deleteTaskPermissionError(task, actor) === null;
 }
 
 export function isOverdue(task: Pick<Task, "status" | "due_date">, now = new Date()): boolean {
