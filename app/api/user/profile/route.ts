@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, handle, readJson, requireUser } from "@/lib/api/auth";
+import { boundedArray } from "@/lib/api/limits";
 import { createClient } from "@/lib/supabase/server";
 import { declaredGithubLogin, displayNameOf, verifiedGithubLogin } from "@/lib/identity";
 import type { User } from "@supabase/supabase-js";
@@ -37,7 +38,7 @@ const updateSchema = z.object({
     .transform((v) => v.replace(/^@/, ""))
     .refine((v) => v === "" || /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(v), "That doesn't look like a GitHub username")
     .optional(),
-  declaredRoles: z.array(z.string().trim().min(1).max(40)).max(5).optional(),
+  declaredRoles: boundedArray(z.string().trim().min(1).max(40), 5, "Up to 5 roles").optional(),
 });
 
 export async function PUT(request: Request) {

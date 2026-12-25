@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { audit, dbError, handle, isMissingSchema, readJson, requireUser } from "@/lib/api/auth";
+import { boundedArray } from "@/lib/api/limits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chunk, fetchAll } from "@/lib/supabase/paginate";
 import { CATEGORY_IDS, DEFAULT_CATEGORY_WEIGHTS, TASK_KEY_PATTERN, deriveTaskKey } from "@/lib/tasks";
@@ -25,7 +26,7 @@ const createSchema = z
       .toUpperCase()
       .regex(TASK_KEY_PATTERN, "Task key: 2-6 letters/digits, starting with a letter")
       .optional(),
-    categories: z.array(categorySchema).optional(),
+    categories: boundedArray(categorySchema, CATEGORY_IDS.length, `Up to ${CATEGORY_IDS.length} categories`).optional(),
   })
   .refine((v) => !Number.isNaN(Date.parse(v.startDate)) && !Number.isNaN(Date.parse(v.endDate)), {
     message: "Use valid dates",

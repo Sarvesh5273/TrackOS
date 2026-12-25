@@ -134,3 +134,23 @@ test("fetchAll honours a maximum and returns query errors", async () => {
   const failed = await fetchAll(() => Promise.resolve({ data: null, error: { message: "boom" } }));
   assert.deepEqual(failed, { data: [], error: { message: "boom" } });
 });
+
+const { z } = require("zod");
+const { boundedArray, boundedRecord } = load("lib/api/limits.ts");
+
+test("oversized collections produce one issue, not one per item", () => {
+  const item = z.object({ id: z.string().uuid() });
+  const items = Array.from({ length: 50000 }, () => ({}));
+  const array = boundedArray(item, 10, "Up to 10").safeParse(items);
+  assert.deepEqual(array.error.issues.map((i) => i.message), ["Up to 10"]);
+  const keys = Object.fromEntries(items.map((_, i) => [`k${i}`, 1]));
+  const record = boundedRecord(z.string().uuid(), z.number(), 10, "Up to 10").safeParse(keys);
+  assert.deepEqual(record.error.issues.map((i) => i.message), ["Up to 10"]);
+});
+
+test("collections within the limit are still validated item by item", () => {
+  const schema = boundedArray(z.string().uuid(), 10, "Up to 10", { min: 1 });
+  assert.equal(schema.safeParse(["not-a-uuid"]).error.issues[0].message, "Invalid uuid");
+  assert.equal(schema.safeParse([]).success, false);
+  assert.equal(schema.safeParse(["00000000-0000-4000-8000-000000000000"]).success, true);
+});

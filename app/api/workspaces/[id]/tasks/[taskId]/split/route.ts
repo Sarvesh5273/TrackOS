@@ -16,13 +16,18 @@ import {
   requireMember,
 } from "@/lib/api/auth";
 import { loadTask } from "@/lib/api/taskStore";
+import { MAX_ASSIGNEES } from "@/lib/api/taskInput";
+import { boundedRecord } from "@/lib/api/limits";
 import { effectiveSplit, equalSplit, formatTaskRef, sameSplit, taskKeyOf, validateSplit, type Split } from "@/lib/tasks";
 import type { SplitProposal, Task } from "@/types";
 
 export const dynamic = "force-dynamic";
 
 const bodySchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("propose"), split: z.record(z.string().uuid(), z.number().int()) }),
+  z.object({
+    action: z.literal("propose"),
+    split: boundedRecord(z.string().uuid(), z.number().int(), MAX_ASSIGNEES, `Up to ${MAX_ASSIGNEES} people per task`),
+  }),
   z.object({ action: z.literal("approve") }),
   z.object({ action: z.literal("reject") }),
 ]);

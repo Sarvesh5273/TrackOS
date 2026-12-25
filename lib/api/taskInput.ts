@@ -4,7 +4,11 @@ import { z } from "zod";
 import type { AdminClient } from "@/lib/supabase/admin";
 import { HttpError, dbError } from "@/lib/api/auth";
 import { CATEGORY_IDS } from "@/lib/tasks";
+import { boundedArray } from "@/lib/api/limits";
 import type { ContributionCategory } from "@/types";
+
+export const MAX_ASSIGNEES = 10;
+export const MAX_TASKS_PER_REQUEST = 30;
 
 const httpUrl = z
   .string()
@@ -18,7 +22,7 @@ export const taskFields = {
   status: z.enum(["todo", "in_progress", "done"]),
   category: z.enum(CATEGORY_IDS as [ContributionCategory, ...ContributionCategory[]]),
   size: z.enum(["S", "M", "L"]),
-  assigneeIds: z.array(z.string().uuid()).max(10, "Up to 10 people per task"),
+  assigneeIds: boundedArray(z.string().uuid(), MAX_ASSIGNEES, `Up to ${MAX_ASSIGNEES} people per task`),
   dueDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date")
@@ -39,7 +43,12 @@ export const createTaskSchema = z.object({
 
 export const createTasksBody = z.union([
   createTaskSchema,
-  z.object({ tasks: z.array(createTaskSchema).min(1).max(30, "Add up to 30 tasks at once") }),
+  z.object({
+    tasks: boundedArray(createTaskSchema, MAX_TASKS_PER_REQUEST, `Add up to ${MAX_TASKS_PER_REQUEST} tasks at once`, {
+      min: 1,
+      fatal: false,
+    }),
+  }),
 ]);
 
 export const updateTaskSchema = z

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { HttpError, audit, dbError, handle, loadWorkspace, readJson, requireMember } from "@/lib/api/auth";
 import { isAIConfigured } from "@/lib/ai";
+import { boundedArray } from "@/lib/api/limits";
 import { dedupeEvidence } from "@/lib/reports/build";
 import { createActorResolver, loadMemberIdentities, toTeamMember } from "@/lib/identity";
 import { CATEGORY_IDS, TASK_KEY_PATTERN, taskKeyOf } from "@/lib/tasks";
@@ -61,15 +62,15 @@ const updateSchema = z
     taskKey: z.string().trim().toUpperCase().regex(TASK_KEY_PATTERN, "Task key: 2-6 letters/digits, starting with a letter"),
     startDate: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Invalid start date"),
     endDate: z.string().refine((v) => !Number.isNaN(Date.parse(v)), "Invalid deadline"),
-    categories: z
-      .array(
-        z.object({
-          id: z.enum(CATEGORY_IDS as [string, ...string[]]),
-          name: z.string().min(1).max(60),
-          weight: z.number().min(0).max(1),
-        })
-      )
-      .refine((c) => Math.abs(c.reduce((s, x) => s + x.weight, 0) - 1) < 0.011, "Credit weights must add up to 100%"),
+    categories: boundedArray(
+      z.object({
+        id: z.enum(CATEGORY_IDS as [string, ...string[]]),
+        name: z.string().min(1).max(60),
+        weight: z.number().min(0).max(1),
+      }),
+      CATEGORY_IDS.length,
+      `Up to ${CATEGORY_IDS.length} categories`
+    ).refine((c) => Math.abs(c.reduce((s, x) => s + x.weight, 0) - 1) < 0.011, "Credit weights must add up to 100%"),
   })
   .partial();
 
