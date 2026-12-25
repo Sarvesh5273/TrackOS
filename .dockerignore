@@ -1,3 +1,15 @@
 node_modules
 .next
 .git
+.vercel
+coverage
+
+# Environment files and secrets must never enter the image
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+**/*.pem
+**/*.key
