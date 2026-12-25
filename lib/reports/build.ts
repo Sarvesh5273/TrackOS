@@ -23,17 +23,22 @@ import {
   verifyingTaskLinks,
 } from "@/lib/tasks";
 import { dbError, isMissingSchema } from "@/lib/api/auth";
+import { fetchAll } from "@/lib/supabase/paginate";
 import { CREDIT_RULES, type IntegrityCheck, type ReportScoringLogic, type SnapshotTask } from "@/lib/reports/types";
 import type { ContributionCategory, ScoringEvidenceItem, Task } from "@/types";
 
 const DAY = 24 * 60 * 60 * 1000;
 
 export async function loadTasks(admin: AdminClient, workspaceId: string): Promise<{ tasks: Task[]; ready: boolean }> {
-  const { data, error } = await admin
-    .from("tasks")
-    .select("*")
-    .eq("workspace_id", workspaceId)
-    .order("position", { ascending: true });
+  const { data, error } = await fetchAll((from, to) =>
+    admin
+      .from("tasks")
+      .select("*", { count: "exact" })
+      .eq("workspace_id", workspaceId)
+      .order("position", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
   if (error) {
     if (isMissingSchema(error)) return { tasks: [], ready: false };
     throw dbError(error);
@@ -73,7 +78,15 @@ export async function generateReport(
   const key = taskKeyOf(workspace);
 
   const [{ data: rawEvidence, error: evError }, { tasks }, members] = await Promise.all([
-    admin.from("evidence_items").select("*").eq("workspace_id", workspaceId).order("created_at", { ascending: true }),
+    fetchAll((from, to) =>
+      admin
+        .from("evidence_items")
+        .select("*", { count: "exact" })
+        .eq("workspace_id", workspaceId)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
     loadTasks(admin, workspaceId),
     loadMemberIdentities(admin, workspaceId),
   ]);

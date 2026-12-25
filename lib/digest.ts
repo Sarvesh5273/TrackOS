@@ -2,6 +2,7 @@
 
 import type { AdminClient } from "@/lib/supabase/admin";
 import { dbError } from "@/lib/api/auth";
+import { fetchAll } from "@/lib/supabase/paginate";
 import { createActorResolver, isBotActor, loadMemberIdentities } from "@/lib/identity";
 import { dedupeEvidence, loadTasks } from "@/lib/reports/build";
 import { SIZE_POINTS, effectiveSplit, formatTaskRef, isOverdue, taskKeyOf } from "@/lib/tasks";
@@ -77,13 +78,18 @@ export async function buildDigest(
   const [{ tasks, ready }, members, { data: rawEvidence, error }] = await Promise.all([
     loadTasks(admin, workspace.id),
     loadMemberIdentities(admin, workspace.id),
-    admin
-      .from("evidence_items")
-      .select("id, source, source_id, source_url, actor_id, actor_username, actor_email, timestamp, summary, metadata, is_bot_generated, is_excluded")
-      .eq("workspace_id", workspace.id)
-      .gte("timestamp", new Date(from.getTime() - 60 * DAY).toISOString())
-      .order("timestamp", { ascending: false })
-      .limit(3000),
+    fetchAll(
+      (first, last) =>
+        admin
+          .from("evidence_items")
+          .select("id, source, source_id, source_url, actor_id, actor_username, actor_email, timestamp, summary, metadata, is_bot_generated, is_excluded", { count: "exact" })
+          .eq("workspace_id", workspace.id)
+          .gte("timestamp", new Date(from.getTime() - 60 * DAY).toISOString())
+          .order("timestamp", { ascending: false })
+          .order("id", { ascending: false })
+          .range(first, last),
+      3000
+    ),
   ]);
   if (error) throw dbError(error);
 

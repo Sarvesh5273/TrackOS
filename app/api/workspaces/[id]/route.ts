@@ -5,6 +5,7 @@ import { isAIConfigured } from "@/lib/ai";
 import { dedupeEvidence } from "@/lib/reports/build";
 import { createActorResolver, loadMemberIdentities, toTeamMember } from "@/lib/identity";
 import { CATEGORY_IDS, TASK_KEY_PATTERN, taskKeyOf } from "@/lib/tasks";
+import { fetchAll } from "@/lib/supabase/paginate";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +16,18 @@ export async function GET(_request: Request, { params }: { params: { id: string 
     const workspace = await loadWorkspace(admin, params.id);
 
     const [{ data: evidence, error }, members] = await Promise.all([
-      admin
-        .from("evidence_items")
-        .select("*")
-        .eq("workspace_id", params.id)
-        .order("timestamp", { ascending: false })
-        .limit(2000),
+      // The newest 2000 items
+      fetchAll(
+        (from, to) =>
+          admin
+            .from("evidence_items")
+            .select("*", { count: "exact" })
+            .eq("workspace_id", params.id)
+            .order("timestamp", { ascending: false })
+            .order("id", { ascending: false })
+            .range(from, to),
+        2000
+      ),
       loadMemberIdentities(admin, params.id),
     ]);
     if (error) throw dbError(error);
