@@ -16,7 +16,7 @@ import {
   requireMember,
 } from "@/lib/api/auth";
 import { loadTask } from "@/lib/api/taskStore";
-import { equalSplit, formatTaskRef, sameSplit, taskKeyOf, validateSplit, type Split } from "@/lib/tasks";
+import { effectiveSplit, equalSplit, formatTaskRef, sameSplit, taskKeyOf, validateSplit, type Split } from "@/lib/tasks";
 import type { SplitProposal, Task } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -92,6 +92,15 @@ export async function POST(request: Request, { params }: { params: { id: string;
       patch = { split_proposal: null };
       action = "task.split_rejected";
       message = "Split proposal declined.";
+    }
+
+    // A different applied split changes what was confirmed. A pending proposal doesn't.
+    if (
+      patch.split !== undefined &&
+      (task.confirmed_by || []).length > 0 &&
+      !sameSplit(effectiveSplit(task), effectiveSplit({ assignee_ids: task.assignee_ids, split: patch.split }))
+    ) {
+      patch.confirmed_by = [];
     }
 
     const { data, error } = await admin

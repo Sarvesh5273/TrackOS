@@ -28,6 +28,7 @@ const TRACKED: (keyof Task)[] = [
   "due_date",
   "link",
   "split",
+  "confirmed_by",
 ];
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -61,10 +62,20 @@ export async function PATCH(request: Request, { params }: Params) {
         // A custom split only makes sense for the people it was agreed with
         patch.split = null;
         patch.split_proposal = null;
-        // Confirmations must come from people who aren't on the task
-        patch.confirmed_by = (patch.confirmed_by ?? task.confirmed_by ?? []).filter((id) => !ids.includes(id));
       }
     }
+
+    // A teammate confirmed the task as it was. If the people or the work change,
+    // that confirmation no longer applies. Due date and card order don't matter.
+    const text = (value: string | null | undefined) => (value || "").trim();
+    const material =
+      patch.assignee_ids !== undefined ||
+      (patch.title !== undefined && patch.title !== task.title) ||
+      (patch.description !== undefined && text(patch.description) !== text(task.description)) ||
+      (patch.category !== undefined && patch.category !== task.category) ||
+      (patch.size !== undefined && patch.size !== task.size) ||
+      (patch.link !== undefined && text(patch.link) !== text(task.link));
+    if (material && (task.confirmed_by || []).length > 0) patch.confirmed_by = [];
 
     if (Object.keys(patch).length === 0) return NextResponse.json({ task });
 
