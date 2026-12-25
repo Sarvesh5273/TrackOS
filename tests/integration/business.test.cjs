@@ -340,7 +340,7 @@ const patch = async (p, task, body) => {
 };
 const MATERIAL = [
   ["an assignee is removed", () => ({ assigneeIds: [users.member.id] })],
-  ["the assignee is replaced", () => ({ assigneeIds: [users.leader.id] })],
+  ["the confirmer becomes the assignee", () => ({ assigneeIds: [users.leader.id] })],
   ["the size changes", () => ({ size: "L" })],
   ["the category changes", () => ({ category: "design" })],
   ["the title changes", () => ({ title: "Different work" })],
