@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
+// This route reads no cookies, so Next.js 14 would otherwise cache its database
+// responses and keep serving revoked invites and deleted projects.
+export const fetchCache = "force-no-store";
 
 /** Public: what an invite link is for (used before the visitor signs in). */
 export async function GET(_request: Request, { params }: { params: { token: string } }) {

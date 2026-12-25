@@ -268,12 +268,63 @@ scenario("global", "an expired invite is rejected", async () => {
 });
 
 // ---------- Public endpoints ----------
-scenario("public", "invite lookup hides the leader's email domain", async () => {
+scenario("public", "invite lookup returns only the fields the invite page shows", async () => {
   const p = await fixture("leader");
-  const res = await api(null, "GET", `/api/invite/${p.invite.invitation_token}`);
-  assert.equal(res.status, 200);
-  assert.ok(!res.text.includes("@example.test"));
+  const before = await snapshot([p]);
+  for (const actor of [null, users.outsider]) {
+    const res = await api(actor, "GET", `/api/invite/${p.invite.invitation_token}`);
+    assert.equal(res.status, 200);
+    // The email's local part is a deliberate fallback for an inviter without a display name
+    assert.deepEqual(res.data, {
+      workspace: { id: p.id, name: p.workspace.name },
+      inviter: { name: "leader", email: users.leader.email.split("@")[0] },
+      role: "member",
+      expiresAt: res.data.expiresAt,
+    });
+    assert.equal(Date.parse(res.data.expiresAt), Date.parse(p.invite.invitation_expires_at));
+    for (const hidden of [users.leader.email, "@", users.leader.id, p.invite.id, users.member.email.split("@")[0]]) {
+      assert.ok(!res.text.includes(hidden), `response contains ${hidden === "@" ? "an @" : "a hidden value"}`);
+    }
+  }
+  assert.deepEqual(await snapshot([p]), before);
   assert.equal((await api(null, "GET", `/api/invite/${crypto.randomUUID()}`)).status, 404);
+  assert.equal((await api(null, "GET", "/api/invite/not-a-token")).status, 404);
+});
+scenario("public", "a reviewer invite can be looked up and accepted as reviewer", async () => {
+  const p = await fixture("leader");
+  const created = await api(users.leader, "POST", `${base(p)}/invite`, { role: "reviewer" });
+  assert.equal(created.status, 201);
+  const token = created.data.inviteUrl.split("/invite/")[1];
+  const lookup = await api(null, "GET", `/api/invite/${token}`);
+  assert.equal(lookup.status, 200);
+  assert.equal(lookup.data.role, "reviewer");
+  const guest = await env.createUser("reviewer-guest");
+  const res = await api(guest, "POST", `/api/invite/${token}/accept`);
+  assert.equal(res.status, 200);
+  assert.equal(res.data.workspaceId, p.id);
+  const rows = (await env.selectAll("memberships", "workspace_id", p.id)).filter((r) => r.user_id === guest.id);
+  assert.deepEqual(rows.map((r) => [r.role, r.invitation_state, r.invitation_token]), [["reviewer", "accepted", null]]);
+  // A used link no longer resolves
+  assert.equal((await api(null, "GET", `/api/invite/${token}`)).status, 404);
+  assert.equal((await api(guest, "GET", base(p))).status, 200);
+});
+scenario("public", "a revoked invite link stops resolving, even after it was opened", async () => {
+  const p = await fixture("leader");
+  const token = p.invite.invitation_token;
+  assert.equal((await api(null, "GET", `/api/invite/${token}`)).status, 200);
+  assert.equal((await api(users.leader, "DELETE", `${base(p)}/members/${p.invite.id}`)).status, 200);
+  const lookup = await api(null, "GET", `/api/invite/${token}`);
+  assert.equal(lookup.status, 404);
+  assert.ok(!lookup.text.includes(p.marker), "revoked invite still shows the project");
+  const guest = await env.createUser("too-late");
+  const before = await snapshot([p]);
+  assert.equal((await api(guest, "POST", `/api/invite/${token}/accept`)).status, 404);
+  assert.deepEqual(await snapshot([p]), before);
+});
+scenario("public", "an expired invite can't be looked up", async () => {
+  const p = await fixture("leader");
+  await env.service.from("memberships").update({ invitation_expires_at: new Date(Date.now() - 1000).toISOString() }).eq("id", p.invite.id);
+  assert.equal((await api(null, "GET", `/api/invite/${p.invite.invitation_token}`)).status, 404);
 });
 scenario("public", "an unpublished report is not public", async () => {
   const p = await fixture("leader");

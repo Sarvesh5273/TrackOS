@@ -8,6 +8,9 @@ import { publicHighlights, publicMemberResults, publicScoringLogic, type PublicE
 import type { ReportScoringLogic } from "@/lib/reports/types";
 
 export const dynamic = "force-dynamic";
+// This route reads no cookies, so Next.js 14 would otherwise cache its database
+// responses and keep serving revoked invites and deleted projects.
+export const fetchCache = "force-no-store";
 
 export async function GET(_request: Request, { params }: { params: { reportId: string } }) {
   try {
