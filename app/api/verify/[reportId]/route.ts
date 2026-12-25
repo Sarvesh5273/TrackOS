@@ -46,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: { reportId: s
         .select("selected_resources")
         .eq("workspace_id", report.workspace_id)
         .eq("provider", "github")
-        .eq("status", "active")
+        .in("status", ["active", "error"]) // a failed sync doesn't change the repo's visibility
         .order("connected_at", { ascending: false })
         .limit(1)
         .maybeSingle(),

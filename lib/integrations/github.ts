@@ -39,6 +39,14 @@ const MAX_PULLS = 300;
 const MAX_ISSUES = 300;
 const MAX_REVIEWED_PULLS = 100;
 
+/** A sync must not look successful when GitHub didn't give us everything we asked for. */
+export class GitHubFetchError extends Error {
+  constructor(public resources: string[], cause?: unknown) {
+    super(`GitHub request failed for ${resources.join(", ")}`, { cause });
+    this.name = "GitHubFetchError";
+  }
+}
+
 /** "owner/repo", "https://github.com/owner/repo(.git)" -> { owner, repo } */
 export function parseRepo(input: string): { owner: string; repo: string } | null {
   const cleaned = input
@@ -78,11 +86,18 @@ export class GitHubSyncService {
   async syncRepository(config: GitHubSyncConfig): Promise<NormalizedEvidence[]> {
     const { owner, repo, since, until } = config;
 
-    const [commits, pullRequests, issues] = await Promise.all([
+    // Wait for all three so the error names everything that failed
+    const settled = await Promise.allSettled([
       this.syncCommits(owner, repo, since, until),
       this.syncPullRequests(owner, repo, since, until),
       this.syncIssues(owner, repo, since, until),
     ]);
+    const failed = ["commits", "pull requests", "issues"].filter((_, i) => settled[i].status === "rejected");
+    if (failed.length > 0) {
+      const first = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
+      throw new GitHubFetchError(failed, first?.reason);
+    }
+    const [commits, pullRequests, issues] = settled.map((r) => (r as PromiseFulfilledResult<NormalizedEvidence[]>).value);
 
     const reviews: NormalizedEvidence[] = [];
     for (const pr of pullRequests.slice(0, MAX_REVIEWED_PULLS)) {
@@ -108,35 +123,74 @@ export class GitHubSyncService {
 
       for await (const page of iterator) {
         for (const commit of page.data) {
-          const message = commit.commit.message || "";
-          const summary = message.split("\n")[0].substring(0, 200);
-          const { category, workType, conventionalType } = this.classifyCommitMessage(message);
-          const coAuthors = this.extractCoAuthors(message);
-          const isMerge = (commit.parents?.length || 0) > 1;
-
-          out.push({
-            source: "github_commit",
-            sourceId: commit.sha,
-            sourceUrl: commit.html_url || `https://github.com/${owner}/${repo}/commit/${commit.sha}`,
-            eventType: "commit",
-            actorUsername: commit.author?.login || commit.commit.author?.name || "unknown",
-            actorEmail: commit.commit.author?.email || undefined,
-            timestamp: new Date(commit.commit.author?.date || Date.now()),
-            summary: summary || "Git commit",
-            description: message.substring(0, 5000),
-            category,
-            workType,
-            metadata: { sha: commit.sha, conventionalType, messageLength: message.length, coAuthors, isMerge },
-            // Merge commits repeat work already credited through the PR
-            baseWeight: isMerge ? 0.2 : 1.0,
-          });
+          out.push(this.normalizeCommit(commit, owner, repo));
           if (out.length >= MAX_COMMITS) return out;
         }
       }
-    } catch (err) {
-      console.error("Error syncing commits:", err);
+    } catch (err: any) {
+      if (err?.status === 409) return out; // empty repository
+      throw err;
     }
     return out;
+  }
+
+  /** The one place a commit becomes evidence, for both manual sync and the webhook. */
+  normalizeCommit(commit: any, owner: string, repo: string): NormalizedEvidence {
+    const message = commit.commit.message || "";
+    const summary = message.split("\n")[0].substring(0, 200);
+    const { category, workType, conventionalType } = this.classifyCommitMessage(message);
+    const coAuthors = this.extractCoAuthors(message);
+    const isMerge = (commit.parents?.length || 0) > 1;
+
+    return {
+      source: "github_commit",
+      sourceId: commit.sha,
+      sourceUrl: commit.html_url || `https://github.com/${owner}/${repo}/commit/${commit.sha}`,
+      eventType: "commit",
+      actorUsername: commit.author?.login || commit.commit.author?.name || "unknown",
+      actorEmail: commit.commit.author?.email || undefined,
+      timestamp: new Date(commit.commit.author?.date || Date.now()),
+      summary: summary || "Git commit",
+      description: message.substring(0, 5000),
+      category,
+      workType,
+      metadata: { sha: commit.sha, conventionalType, messageLength: message.length, coAuthors, isMerge },
+      // Merge commits repeat work already credited through the PR
+      baseWeight: isMerge ? 0.2 : 1.0,
+    };
+  }
+
+  /**
+   * Full details for the commits named in a push. The push payload has no parent
+   * list, so it can't tell a merge commit from an ordinary one.
+   */
+  async fetchCommits(owner: string, repo: string, head: string, shas: string[]): Promise<NormalizedEvidence[]> {
+    const wanted = new Set(shas);
+    const found = new Map<string, NormalizedEvidence>();
+    try {
+      let pages = 0;
+      const iterator = this.octokit.paginate.iterator(this.octokit.rest.repos.listCommits, {
+        owner,
+        repo,
+        sha: head,
+        per_page: 100,
+      });
+      for await (const page of iterator) {
+        for (const commit of page.data) {
+          if (wanted.has(commit.sha)) found.set(commit.sha, this.normalizeCommit(commit, owner, repo));
+        }
+        if (found.size === wanted.size || ++pages >= 25) break;
+      }
+      const missing = shas.filter((sha) => !found.has(sha));
+      if (missing.length > 100) throw new Error(`${missing.length} pushed commits were not listed`);
+      for (const sha of missing) {
+        const { data } = await this.octokit.rest.repos.getCommit({ owner, repo, ref: sha });
+        found.set(sha, this.normalizeCommit(data, owner, repo));
+      }
+    } catch (err) {
+      throw new GitHubFetchError(["commits"], err);
+    }
+    return shas.map((sha) => found.get(sha)!);
   }
 
   // ---------- Pull requests ----------
@@ -162,7 +216,7 @@ export class GitHubSyncService {
         }
       }
     } catch (err) {
-      console.error("Error syncing pull requests:", err);
+      throw new GitHubFetchError(["pull requests"], err);
     }
     return out;
   }
@@ -231,8 +285,8 @@ export class GitHubSyncService {
           if (out.length >= MAX_ISSUES) return out;
         }
       }
-    } catch (err) {
-      console.error("Error syncing issues:", err);
+    } catch (err: any) {
+      if (err?.status !== 410) throw err; // 410: issues are turned off
     }
     return out;
   }
@@ -263,8 +317,7 @@ export class GitHubSyncService {
         })
         .map((review) => this.normalizeReview(review, pullNumber, `https://github.com/${owner}/${repo}/pull/${pullNumber}`));
     } catch (err) {
-      console.error(`Error syncing reviews for PR #${pullNumber}:`, err);
-      return [];
+      throw new GitHubFetchError(["reviews"], err);
     }
   }
 

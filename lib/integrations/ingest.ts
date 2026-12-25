@@ -4,6 +4,7 @@
 import type { ActorResolver } from "@/lib/identity";
 import { isBotActor, resolveCoAuthors } from "@/lib/identity";
 import type { NormalizedEvidence } from "@/lib/integrations/github";
+import { canonicalJson } from "@/lib/reports/seal";
 
 export const GITHUB_SYNC_VERSION = "v1";
 
@@ -44,3 +45,32 @@ export function toEvidenceRow(workspaceId: string, e: NormalizedEvidence, resolv
 }
 
 export type EvidenceRow = ReturnType<typeof toEvidenceRow>;
+
+/** Columns needed to compare a stored row with what GitHub says now. */
+export const RECONCILE_COLUMNS =
+  "id, source, source_id, actor_id, actor_username, actor_email, source_url, summary, description, category, work_type, base_weight, impact_factor, timestamp, metadata";
+
+/** A delayed "not merged" delivery must not undo a recorded merge. */
+export function isStalePullRequest(stored: Record<string, any> | undefined, incoming: EvidenceRow): boolean {
+  return incoming.source === "github_pr" && stored?.metadata?.merged === true && (incoming.metadata as any)?.merged !== true;
+}
+
+/** Fields derived from GitHub that differ from what's stored, or null if none do. */
+export function canonicalChanges(stored: Record<string, any>, incoming: EvidenceRow) {
+  if (isStalePullRequest(stored, incoming)) return null;
+  const same =
+    ["source_url", "summary", "description", "category", "work_type", "actor_username", "actor_email"].every(
+      (k) => (stored[k] ?? null) === ((incoming as Record<string, any>)[k] ?? null)
+    ) &&
+    Number(stored.base_weight) === Number(incoming.base_weight) &&
+    Number(stored.impact_factor) === Number(incoming.impact_factor) &&
+    Date.parse(stored.timestamp) === Date.parse(incoming.timestamp) &&
+    canonicalJson(stored.metadata ?? null) === canonicalJson(incoming.metadata ?? null);
+  if (same) return null;
+  const { source_url, summary, description, category, work_type, actor_username, actor_email } = incoming;
+  const { base_weight, impact_factor, calculated_value, timestamp, metadata } = incoming;
+  return {
+    source_url, summary, description, category, work_type, actor_username, actor_email,
+    base_weight, impact_factor, calculated_value, timestamp, metadata,
+  };
+}

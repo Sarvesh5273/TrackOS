@@ -4,8 +4,9 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GitHubSyncService, type NormalizedEvidence } from "@/lib/integrations/github";
-import { GITHUB_SYNC_VERSION, toEvidenceRow } from "@/lib/integrations/ingest";
+import { GitHubFetchError, GitHubSyncService, type NormalizedEvidence } from "@/lib/integrations/github";
+import { GITHUB_SYNC_VERSION, isStalePullRequest, toEvidenceRow } from "@/lib/integrations/ingest";
+import { fetchAll } from "@/lib/supabase/paginate";
 import { applyTaskAutomation } from "@/lib/integrations/taskAutomation";
 import { createActorResolver, loadMemberIdentities } from "@/lib/identity";
 
@@ -51,14 +52,19 @@ export async function POST(request: Request) {
 
   try {
     const admin = createAdminClient();
-    const { data: integrations, error } = await admin
-      .from("integrations")
-      .select("id, workspace_id, selected_resources")
-      .eq("provider", "github")
-      .eq("status", "active");
+    // "error" means the last manual sync failed; deliveries still count
+    const { data: integrations, error } = await fetchAll((from, to) =>
+      admin
+        .from("integrations")
+        .select("id, workspace_id, selected_resources, credential_ref", { count: "exact" })
+        .eq("provider", "github")
+        .in("status", ["active", "error"])
+        .order("id")
+        .range(from, to)
+    );
     if (error) throw error;
 
-    const matching = (integrations || []).filter((i: any) => {
+    const matching = (integrations as any[]).filter((i) => {
       const res = i.selected_resources || {};
       return String(res.fullName || res.repo || "").toLowerCase() === fullName;
     });
@@ -66,34 +72,10 @@ export async function POST(request: Request) {
 
     const service = new GitHubSyncService();
     const events: NormalizedEvidence[] = [];
+    const pushed: string[] =
+      eventType === "push" && Array.isArray(payload.commits) ? payload.commits.map((c: any) => String(c.id)) : [];
 
-    if (eventType === "push" && Array.isArray(payload.commits)) {
-      for (const commit of payload.commits) {
-        const message = String(commit.message || "");
-        const { category, workType, conventionalType } = service.classifyCommitMessage(message);
-        events.push({
-          source: "github_commit",
-          sourceId: commit.id,
-          sourceUrl: commit.url || `https://github.com/${fullName}/commit/${commit.id}`,
-          eventType: "commit",
-          actorUsername: commit.author?.username || commit.author?.name || "unknown",
-          actorEmail: commit.author?.email || undefined,
-          timestamp: new Date(commit.timestamp || Date.now()),
-          summary: message.split("\n")[0].substring(0, 200) || "Git commit",
-          description: message.substring(0, 5000),
-          category,
-          workType,
-          metadata: {
-            sha: commit.id,
-            conventionalType,
-            messageLength: message.length,
-            coAuthors: service.extractCoAuthors(message),
-            isMerge: false,
-          },
-          baseWeight: 1.0,
-        });
-      }
-    } else if (eventType === "pull_request" && payload.pull_request) {
+    if (eventType === "pull_request" && payload.pull_request) {
       events.push(service.normalizePullRequest(payload.pull_request, owner, repo));
     } else if (eventType === "pull_request_review" && payload.review && payload.pull_request) {
       if (payload.review.submitted_at) {
@@ -103,49 +85,101 @@ export async function POST(request: Request) {
       }
     }
 
+    // Each project reads commit details with its own token, never another project's
+    const lookups = new Map<string, Promise<NormalizedEvidence[]>>();
+    const commitsFor = (token: string | null) => {
+      const cacheKey = token || "";
+      if (!lookups.has(cacheKey)) {
+        const head = String(payload.after || pushed[pushed.length - 1]);
+        lookups.set(cacheKey, new GitHubSyncService(token).fetchCommits(owner, repo, head, pushed));
+      }
+      return lookups.get(cacheKey)!;
+    };
+
     let processed = 0;
+    let fetchFailures = 0;
+    let saveFailures = 0;
     for (const integration of matching) {
       const workspaceId = integration.workspace_id as string;
-      const { data: workspace } = await admin
-        .from("workspaces")
-        .select("id, name, task_key, status")
-        .eq("id", workspaceId)
-        .maybeSingle();
-      if (!workspace) continue;
+      try {
+        const { data: workspace, error: wsError } = await admin
+          .from("workspaces")
+          .select("id, name, task_key, status")
+          .eq("id", workspaceId)
+          .maybeSingle();
+        if (wsError) throw wsError;
+        if (!workspace) continue;
 
-      const resolve = createActorResolver(await loadMemberIdentities(admin, workspaceId));
-      const rows = events.map((e) => toEvidenceRow(workspaceId, e, resolve));
-      if (rows.length === 0) continue;
+        const found =
+          pushed.length > 0 ? await commitsFor(integration.credential_ref || process.env.GITHUB_TOKEN || null) : events;
+        const resolve = createActorResolver(await loadMemberIdentities(admin, workspaceId));
+        let rows = found.map((e) => toEvidenceRow(workspaceId, e, resolve));
 
-      // PRs update in place (e.g. when merged); commits/reviews are insert-once
-      const { error: upsertError } = await admin.from("evidence_items").upsert(rows, {
-        onConflict: "workspace_id,source,source_id,sync_version",
-        ignoreDuplicates: eventType !== "pull_request",
-      });
-      if (upsertError) {
-        console.error("Webhook upsert error:", upsertError.message);
-        continue;
+        // PRs update in place (e.g. when merged); commits and reviews are insert-once
+        if (eventType === "pull_request" && rows.length > 0) {
+          const { data: stored, error: storedError } = await admin
+            .from("evidence_items")
+            .select("source_id, actor_id, attribution_confidence, metadata")
+            .eq("workspace_id", workspaceId)
+            .eq("source", "github_pr")
+            .in("source_id", rows.map((r) => r.source_id));
+          if (storedError) throw storedError;
+          const bySource = new Map((stored || []).map((r: any) => [r.source_id, r]));
+          rows = rows
+            .filter((r) => !isStalePullRequest(bySource.get(r.source_id), r))
+            .map((r) => {
+              const prev = bySource.get(r.source_id);
+              return !r.actor_id && prev?.actor_id
+                ? { ...r, actor_id: prev.actor_id, attribution_confidence: prev.attribution_confidence, mapping_status: "mapped" }
+                : r;
+            });
+        }
+        if (rows.length === 0) continue;
+
+        const { error: upsertError } = await admin.from("evidence_items").upsert(rows, {
+          onConflict: "workspace_id,source,source_id,sync_version",
+          ignoreDuplicates: eventType !== "pull_request",
+        });
+        if (upsertError) throw upsertError;
+
+        await applyTaskAutomation(
+          admin,
+          workspace as any,
+          rows.map((r) => ({
+            source: r.source,
+            summary: r.summary,
+            description: r.description,
+            metadata: r.metadata as Record<string, any>,
+            actorId: r.actor_id,
+            timestamp: r.timestamp,
+          })),
+          null
+        );
+
+        const { error: stampError } = await admin
+          .from("integrations")
+          .update({ last_synced_at: new Date().toISOString(), sync_cursor: GITHUB_SYNC_VERSION })
+          .eq("id", integration.id);
+        if (stampError) throw stampError;
+        processed += rows.length;
+      } catch (err) {
+        console.error(`GitHub webhook failed for workspace ${workspaceId}:`, err);
+        if (err instanceof GitHubFetchError) fetchFailures++;
+        else saveFailures++;
       }
-      processed += rows.length;
+    }
 
-      await applyTaskAutomation(
-        admin,
-        workspace as any,
-        rows.map((r) => ({
-          source: r.source,
-          summary: r.summary,
-          description: r.description,
-          metadata: r.metadata as Record<string, any>,
-          actorId: r.actor_id,
-          timestamp: r.timestamp,
-        })),
-        null
+    // A failed delivery shows as failed in GitHub and is safe to redeliver
+    if (fetchFailures + saveFailures > 0) {
+      return NextResponse.json(
+        {
+          error: fetchFailures
+            ? "Couldn't read commit details from GitHub. Redeliver this event or run a manual sync."
+            : "Couldn't save this event. Redeliver it or run a manual sync.",
+          processed,
+        },
+        { status: saveFailures ? 500 : 502 }
       );
-
-      await admin
-        .from("integrations")
-        .update({ last_synced_at: new Date().toISOString(), sync_cursor: GITHUB_SYNC_VERSION })
-        .eq("id", integration.id);
     }
 
     return NextResponse.json({ success: true, event: eventType, processed });
