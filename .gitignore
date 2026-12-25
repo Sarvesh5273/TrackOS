@@ -58,3 +58,8 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 .env*
+
+# integration test output
+tests/integration/results/
+tests/integration/supabase/.temp/
+tests/integration/supabase/.branches/

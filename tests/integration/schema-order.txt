@@ -1,0 +1,9 @@
+# SQL applied to a fresh disposable database, in this exact order (README "Local setup").
+# Order matters: invite policies must precede the RLS lockdown, and the two files that
+# share the 20260930 prefix must run task_board before lock_down_rls. File names are
+# left unchanged so that no existing environment's migration history is affected.
+supabase/schema.sql
+supabase/invite_policies.sql
+supabase/migrations/20260910_add_project_brief.sql
+supabase/migrations/20260930_task_board.sql
+supabase/migrations/20260930_lock_down_rls.sql
