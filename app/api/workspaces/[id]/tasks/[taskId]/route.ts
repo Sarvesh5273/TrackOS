@@ -11,7 +11,7 @@ import {
 } from "@/lib/api/auth";
 import { assertAssignable, updateTaskSchema } from "@/lib/api/taskInput";
 import { loadTask, statusTimestamps } from "@/lib/api/taskStore";
-import { formatTaskRef, taskKeyOf } from "@/lib/tasks";
+import { canChangeTaskStatus, formatTaskRef, taskKeyOf } from "@/lib/tasks";
 import type { Task } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -33,11 +33,19 @@ const TRACKED: (keyof Task)[] = [
 
 export async function PATCH(request: Request, { params }: Params) {
   return handle(async () => {
-    const { admin, user } = await requireMember(params.id, { edit: true });
+    const { admin, user, isLeader, canEdit } = await requireMember(params.id, { edit: true });
     const workspace = await loadWorkspace(admin, params.id);
     assertWorkspaceOpen(workspace);
     const task = await loadTask(admin, params.id, params.taskId);
     const input = await readJson(request, updateTaskSchema);
+
+    if (
+      input.status !== undefined &&
+      input.status !== task.status &&
+      !canChangeTaskStatus(task, { userId: user.id, isLeader, canEdit })
+    ) {
+      throw new HttpError(403, "Only the project leader or a current assignee can change a task's status.");
+    }
 
     const patch: Partial<Task> = {};
     if (input.title !== undefined) patch.title = input.title;

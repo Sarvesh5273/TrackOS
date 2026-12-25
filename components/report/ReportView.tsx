@@ -2,7 +2,7 @@
 
 import { AlertTriangle, CheckCircle2, ExternalLink, GitCommit, GitPullRequest, Info, MessageSquare, ShieldCheck } from "lucide-react";
 import { CATEGORY_DOT, CATEGORY_LABELS } from "@/lib/tasks";
-import { CREDIT_RULES, type ReportScoringLogic } from "@/lib/reports/types";
+import { CREDIT_RULES, summarizeFormerMemberCredit, type ReportScoringLogic } from "@/lib/reports/types";
 import { cn, formatShare, formatShortDate } from "@/lib/utils";
 import type { ContributionCategory, MemberResult } from "@/types";
 import { Avatar, Pill } from "@/components/workspace/ui";
@@ -40,14 +40,39 @@ export default function ReportView({
   const members = [...memberResults].sort((a, b) => b.contributionShare - a.contributionShare);
   const highlightById = new Map(highlights.map((h) => [h.id, h] as [string, Highlight]));
   const tasks = logic.tasks || [];
+  const former = summarizeFormerMemberCredit(logic);
 
   return (
     <div className="space-y-8">
       {/* Shares */}
       <section aria-labelledby="shares">
         <h2 id="shares" className="text-sm font-semibold text-white mb-3">
-          Contribution split
+          {former.hasFormerCredit ? "Contribution split (active members)" : "Contribution split"}
         </h2>
+        {former.hasFormerCredit && (
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/80 px-4 py-3 mb-4 text-xs text-zinc-300 space-y-1">
+            <p>
+              Percentages below divide <span className="text-white font-medium">active members&apos; credited work</span> (100% of
+              active credit
+              {former.formerMemberShare > 0 ? `, or ${formatShare(former.activeShareOfTotal)} of total scored work` : ""}).
+            </p>
+            <p className="text-zinc-400">
+              {former.formerMemberCount > 1 ? "Former members hold" : "A former member holds"}{" "}
+              {former.formerMemberShare > 0 ? (
+                <span className="text-zinc-200 font-medium">{formatShare(former.formerMemberShare)} of total scored work</span>
+              ) : (
+                "recorded task shares"
+              )}
+              {former.formerTasksCount > 0 && (
+                <>
+                  {" "}({former.formerTaskPoints} pts across {former.formerTasksCount}{" "}
+                  {former.formerTasksCount === 1 ? "done task" : "done tasks"})
+                </>
+              )}
+              ; that credit stays uncredited and is not redistributed to active members.
+            </p>
+          </div>
+        )}
         <div className="h-3 rounded-full overflow-hidden flex bg-zinc-800 mb-4" aria-hidden="true">
           {members.map((m, i) => (
             <div
@@ -78,6 +103,7 @@ export default function ReportView({
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-semibold text-white tabular-nums">{formatShare(m.contributionShare)}</p>
+                    {former.hasFormerCredit && <p className="text-[11px] text-zinc-500">of active credit</p>}
                     <Pill tone={m.confidenceLevel === "HIGH" ? "green" : m.confidenceLevel === "MEDIUM" ? "amber" : "red"}>
                       {m.confidenceLevel?.toLowerCase()} confidence
                     </Pill>
@@ -138,6 +164,31 @@ export default function ReportView({
             );
           })}
         </div>
+
+        {former.hasFormerCredit && (
+          <article className="mt-4 rounded-2xl border border-dashed border-zinc-800 bg-[#09090b]/70 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-medium text-zinc-200">
+                  {former.formerMemberCount > 1 ? `Former members (${former.formerMemberCount})` : "Former member"}
+                </h3>
+                <Pill tone="zinc">Uncredited</Pill>
+              </div>
+              <p className="text-xs text-zinc-500 mt-1">
+                {former.formerTasksCount > 0
+                  ? `${former.formerTasksCount} ${former.formerTasksCount === 1 ? "task" : "tasks"} done · ${former.formerTaskPoints} pts preserved in snapshot · `
+                  : ""}
+                Excluded from active-member percentages; former member names are not retained after removal.
+              </p>
+            </div>
+            {former.formerMemberShare > 0 && (
+              <div className="text-right">
+                <p className="text-xl font-semibold text-zinc-300 tabular-nums">{formatShare(former.formerMemberShare)}</p>
+                <p className="text-[11px] text-zinc-500">of total scored work</p>
+              </div>
+            )}
+          </article>
+        )}
       </section>
 
       {/* Checks */}
@@ -189,7 +240,12 @@ export default function ReportView({
                     <td className="px-4 py-2.5 text-xs text-zinc-300">
                       {t.assignees.length === 0
                         ? "Nobody"
-                        : t.assignees.map((a) => (t.assignees.length > 1 ? `${a.name} ${a.share}%` : a.name)).join(", ")}
+                        : t.assignees
+                            .map((a) => {
+                              const label = t.assignees.length > 1 ? `${a.name} ${a.share}%` : a.name;
+                              return a.former ? `${label} (uncredited)` : label;
+                            })
+                            .join(", ")}
                     </td>
                     <td className="px-4 py-2.5">
                       {t.verification === "github" ? (

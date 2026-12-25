@@ -311,7 +311,9 @@ export async function generateReport(
     label: "Balance",
     status: heavy ? "warn" : "info",
     detail: top
-      ? `${top.displayName} has the largest share (${top.contributionShare.toFixed(1)}%).`
+      ? output.nonMemberShare > 0
+        ? `${top.displayName} has the largest active-member share (${top.contributionShare.toFixed(1)}% of active credit).`
+        : `${top.displayName} has the largest share (${top.contributionShare.toFixed(1)}%).`
       : "No contributors yet.",
   });
 
@@ -328,11 +330,12 @@ export async function generateReport(
   );
 
   if (output.nonMemberShare > 0) {
+    const activePct = Math.max(0, Math.round((100 - output.nonMemberShare) * 100) / 100);
     integrity.push({
       id: "former_members",
       label: "Former members",
       status: "info",
-      detail: `${output.nonMemberShare}% of scored work belongs to former members and is credited to no one. The percentages divide the rest.`,
+      detail: `${output.nonMemberShare}% of total scored work belongs to former members and is credited to no one. Active-member percentages divide the remaining ${activePct}%.`,
     });
   }
   if (reviewerItems > 0) {

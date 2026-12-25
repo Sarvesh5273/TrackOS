@@ -15,7 +15,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { CREDIT_RULES, type ReportScoringLogic } from "@/lib/reports/types";
+import { CREDIT_RULES, summarizeFormerMemberCredit, type ReportScoringLogic } from "@/lib/reports/types";
 import { formatTaskRef } from "@/lib/tasks";
 import { cn, formatDateTime, formatShare } from "@/lib/utils";
 import type { Dispute, Report, Task, Workspace } from "@/types";
@@ -85,6 +85,7 @@ export default function ReportTab({ ctx, tasks, onWorkspaceChange, toast }: Prop
 
   const latest = reports[0] || null;
   const logic = (latest?.scoring_logic || {}) as ReportScoringLogic;
+  const former = summarizeFormerMemberCredit(logic);
   const openIssues = disputes.filter((d) => d.state === "open" || d.state === "under_discussion");
 
   const run = async (key: string, fn: () => Promise<void>) => {
@@ -201,6 +202,15 @@ export default function ReportTab({ ctx, tasks, onWorkspaceChange, toast }: Prop
                 <span>· {formatDateTime(latest.published_at || latest.created_at)}</span>
               </div>
 
+              {former.hasFormerCredit && (
+                <p className="text-xs text-zinc-400">
+                  Active-member shares below sum to 100% of active credit
+                  {former.formerMemberShare > 0
+                    ? ` (${formatShare(former.activeShareOfTotal)} of total scored work). Former members hold ${formatShare(former.formerMemberShare)} uncredited.`
+                    : "."}
+                </p>
+              )}
+
               <ul className="space-y-3">
                 {[...(latest.member_results || [])]
                   .sort((a, b) => b.contributionShare - a.contributionShare)
@@ -227,6 +237,27 @@ export default function ReportTab({ ctx, tasks, onWorkspaceChange, toast }: Prop
                     </li>
                   ))}
               </ul>
+
+              {former.hasFormerCredit && (
+                <div className="rounded-xl border border-dashed border-zinc-800 bg-black/30 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-zinc-300">
+                    <span>
+                      {former.formerMemberCount > 1 ? `Former members (${former.formerMemberCount})` : "Former member"}
+                    </span>
+                    <Pill tone="zinc">Uncredited</Pill>
+                  </div>
+                  <div className="flex items-center gap-3 text-zinc-400 tabular-nums">
+                    {former.formerTasksCount > 0 && (
+                      <span>
+                        {former.formerTasksCount} {former.formerTasksCount === 1 ? "task" : "tasks"} · {former.formerTaskPoints} pts
+                      </span>
+                    )}
+                    {former.formerMemberShare > 0 && (
+                      <span className="font-medium text-zinc-200">{formatShare(former.formerMemberShare)} of total</span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {(logic.integrity || []).length > 0 && (
                 <div>

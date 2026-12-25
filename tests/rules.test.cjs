@@ -154,3 +154,93 @@ test("collections within the limit are still validated item by item", () => {
   assert.equal(schema.safeParse([]).success, false);
   assert.equal(schema.safeParse(["00000000-0000-4000-8000-000000000000"]).success, true);
 });
+
+const { canChangeTaskStatus } = load("lib/tasks.ts");
+const { summarizeFormerMemberCredit } = load("lib/reports/types.ts");
+
+test("only a leader or a current assignee may change a task's status", () => {
+  const aliceTask = { assignee_ids: ["alice"] };
+  const sharedTask = { assignee_ids: ["alice", "bob"] };
+  const unassignedTask = { assignee_ids: [] };
+
+  assert.equal(canChangeTaskStatus(aliceTask, { userId: "leader", isLeader: true, canEdit: true }), true);
+  assert.equal(canChangeTaskStatus(unassignedTask, { userId: "leader", isLeader: true, canEdit: true }), true);
+  assert.equal(canChangeTaskStatus(aliceTask, { userId: "alice", isLeader: false, canEdit: true }), true);
+  assert.equal(canChangeTaskStatus(sharedTask, { userId: "bob", isLeader: false, canEdit: true }), true);
+
+  assert.equal(canChangeTaskStatus(aliceTask, { userId: "bob", isLeader: false, canEdit: true }), false);
+  assert.equal(canChangeTaskStatus(sharedTask, { userId: "charlie", isLeader: false, canEdit: true }), false);
+  assert.equal(canChangeTaskStatus(unassignedTask, { userId: "bob", isLeader: false, canEdit: true }), false);
+  assert.equal(canChangeTaskStatus(aliceTask, { userId: "alice", isLeader: false, canEdit: false }), false);
+  assert.equal(canChangeTaskStatus(aliceTask, { userId: "rita", isLeader: false, canEdit: false }), false);
+});
+
+test("former-member credit summary derives points and shares strictly from stored report data", () => {
+  assert.deepEqual(summarizeFormerMemberCredit({ formerMemberShare: 0, tasks: [] }), {
+    hasFormerCredit: false,
+    formerMemberShare: 0,
+    activeShareOfTotal: 100,
+    formerMemberCount: 0,
+    formerTasksCount: 0,
+    formerTaskPoints: 0,
+  });
+
+  // Matches the manual QA v2 snapshot: Alice 2.8 pts (73.7% active), leader 1.0 pt (26.3% active), former Bob 1.2 pts (24% of total)
+  assert.deepEqual(
+    summarizeFormerMemberCredit({
+      formerMemberShare: 24,
+      tasks: [
+        {
+          id: "t1",
+          ref: "TMQ-1",
+          title: "Implement login",
+          category: "development",
+          size: "M",
+          points: 2,
+          assignees: [
+            { userId: "leader", name: "leader", share: 50 },
+            { userId: "alice", name: "alice", share: 50 },
+          ],
+          completedAt: "2026-12-25T00:00:00Z",
+          verified: true,
+          verification: "teammate",
+          linkedCount: 0,
+        },
+        {
+          id: "t2",
+          ref: "TMQ-3",
+          title: "Integration tests",
+          category: "development",
+          size: "L",
+          points: 3,
+          assignees: [
+            { userId: "bob", name: "Former member", share: 40, former: true },
+            { userId: "alice", name: "alice", share: 60 },
+          ],
+          completedAt: "2026-12-25T00:00:00Z",
+          verified: true,
+          verification: "teammate",
+          linkedCount: 0,
+        },
+      ],
+    }),
+    {
+      hasFormerCredit: true,
+      formerMemberShare: 24,
+      activeShareOfTotal: 76,
+      formerMemberCount: 1,
+      formerTasksCount: 1,
+      formerTaskPoints: 1.2,
+    }
+  );
+
+  // Handles formerMemberShare present without task rows (no invented task points)
+  assert.deepEqual(summarizeFormerMemberCredit({ formerMemberShare: 15, tasks: [] }), {
+    hasFormerCredit: true,
+    formerMemberShare: 15,
+    activeShareOfTotal: 85,
+    formerMemberCount: 0,
+    formerTasksCount: 0,
+    formerTaskPoints: 0,
+  });
+});

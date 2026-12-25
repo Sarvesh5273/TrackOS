@@ -72,6 +72,53 @@ export interface ReportScoringLogic {
   };
 }
 
+export interface FormerMemberCreditSummary {
+  hasFormerCredit: boolean;
+  /** Percent of total scored work held by former members (0-100). */
+  formerMemberShare: number;
+  /** Percent of total scored work divided among active members (0-100). */
+  activeShareOfTotal: number;
+  /** Distinct former-member user IDs present in snapshot tasks. */
+  formerMemberCount: number;
+  /** Number of done tasks with at least one former-member assignee. */
+  formerTasksCount: number;
+  /** Sum of done-task points held by former members in snapshot tasks (1 decimal place). */
+  formerTaskPoints: number;
+}
+
+/** Summarizes uncredited former-member work strictly from stored report snapshot data. */
+export function summarizeFormerMemberCredit(logic: ReportScoringLogic | null | undefined): FormerMemberCreditSummary {
+  const formerShareRaw = Number(logic?.formerMemberShare) || 0;
+  const formerMemberShare = Math.max(0, Math.min(100, Math.round(formerShareRaw * 100) / 100));
+  const tasks = logic?.tasks || [];
+  const formerIds = new Set<string>();
+  let formerTasksCount = 0;
+  let rawPoints = 0;
+
+  for (const task of tasks) {
+    let hasFormerOnTask = false;
+    for (const assignee of task.assignees || []) {
+      if (assignee.former) {
+        hasFormerOnTask = true;
+        if (assignee.userId) formerIds.add(assignee.userId);
+        rawPoints += ((Number(task.points) || 0) * (Number(assignee.share) || 0)) / 100;
+      }
+    }
+    if (hasFormerOnTask) formerTasksCount++;
+  }
+
+  const formerTaskPoints = Math.round(rawPoints * 10) / 10;
+  const activeShareOfTotal = Math.max(0, Math.round((100 - formerMemberShare) * 100) / 100);
+  return {
+    hasFormerCredit: formerMemberShare > 0 || formerTasksCount > 0,
+    formerMemberShare,
+    activeShareOfTotal,
+    formerMemberCount: formerIds.size,
+    formerTasksCount,
+    formerTaskPoints,
+  };
+}
+
 export const CREDIT_RULES: string[] = [
   "A done task is worth its size (Small 1, Medium 2, Large 3), split between the people on it. Equal by default.",
   "Tasks linked to GitHub activity or confirmed by a teammate count fully. Self-reported tasks count at 70%.",
@@ -80,5 +127,5 @@ export const CREDIT_RULES: string[] = [
   "Each type of work has a weight, so design, docs and presentation work are recognized, not just code.",
   "Activity that can't be matched to a teammate, bots and duplicates count for no one.",
   "Reviewers aren't scored. Their activity is listed but doesn't change anyone's share.",
-  "A former member's share of a task stays theirs. It isn't given to anyone else.",
+  "A former member's share of a task stays uncredited and isn't given to anyone else; active-member percentages divide the remaining credited work.",
 ];

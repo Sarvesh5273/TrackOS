@@ -8,6 +8,7 @@ import {
   SIZE_POINTS,
   STATUS_LABELS,
   TASK_STATUSES,
+  canChangeTaskStatus,
   formatTaskRef,
   isOverdue,
   isTaskVerified,
@@ -39,8 +40,10 @@ const COLUMN_HINT: Record<TaskStatus, string> = {
 };
 
 export default function BoardTab({ ctx, tasks, setTasks, tasksReady, evidence, onBriefSaved, toast }: Props) {
-  const { workspace, taskKey, members, currentUserId, canEdit, readOnly, aiEnabled } = ctx;
+  const { workspace, taskKey, members, currentUserId, isLeader, canEdit, readOnly, aiEnabled } = ctx;
   const editable = canEdit && !readOnly;
+  const canMoveStatus = (task: Pick<Task, "assignee_ids">) =>
+    editable && canChangeTaskStatus(task, { userId: currentUserId, isLeader, canEdit });
 
   const [search, setSearch] = useState("");
   const [person, setPerson] = useState<string>("all");
@@ -81,6 +84,10 @@ export default function BoardTab({ ctx, tasks, setTasks, tasksReady, evidence, o
   const moveTask = async (taskId: string, status: TaskStatus, beforeId: string | null) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
+    if (task.status !== status && !canMoveStatus(task)) {
+      toast("Only the project leader or a current assignee can change a task's status.", "error");
+      return;
+    }
     const column = tasks.filter((t) => t.status === status && t.id !== taskId).sort((a, b) => a.position - b.position);
     const idx = beforeId ? column.findIndex((t) => t.id === beforeId) : -1;
     let position: number;
@@ -131,10 +138,14 @@ export default function BoardTab({ ctx, tasks, setTasks, tasksReady, evidence, o
     }
   };
 
-  const onDragStart = (e: DragEvent, id: string) => {
-    setDragId(id);
+  const onDragStart = (e: DragEvent, task: Task) => {
+    if (!canMoveStatus(task)) {
+      e.preventDefault();
+      return;
+    }
+    setDragId(task.id);
     e.dataTransfer.effectAllowed = "move";
-    e.dataTransfer.setData("text/plain", id);
+    e.dataTransfer.setData("text/plain", task.id);
   };
 
   const onDrop = (e: DragEvent, status: TaskStatus, beforeId: string | null) => {
@@ -258,6 +269,8 @@ export default function BoardTab({ ctx, tasks, setTasks, tasksReady, evidence, o
                 aria-label={STATUS_LABELS[status]}
                 onDragOver={(e) => {
                   if (!editable) return;
+                  const dragged = dragId ? tasks.find((t) => t.id === dragId) : null;
+                  if (dragged && dragged.status !== status && !canMoveStatus(dragged)) return;
                   e.preventDefault();
                   setDropTarget(status);
                 }}
@@ -285,16 +298,22 @@ export default function BoardTab({ ctx, tasks, setTasks, tasksReady, evidence, o
                     const linkedCount = links.get(t.number)?.length || 0;
                     const overdue = isOverdue(t);
                     const verified = t.status === "done" && isTaskVerified(t, verifyingTaskLinks(t, links.get(t.number) || []).length);
+                    const statusMovable = canMoveStatus(t);
                     return (
                       <li
                         key={t.id}
-                        draggable={editable}
-                        onDragStart={(e) => onDragStart(e, t.id)}
+                        draggable={statusMovable}
+                        onDragStart={(e) => onDragStart(e, t)}
                         onDragEnd={() => {
                           setDragId(null);
                           setDropTarget(null);
                         }}
-                        onDragOver={(e) => editable && e.preventDefault()}
+                        onDragOver={(e) => {
+                          if (!editable) return;
+                          const dragged = dragId ? tasks.find((x) => x.id === dragId) : null;
+                          if (dragged && dragged.status !== status && !canMoveStatus(dragged)) return;
+                          e.preventDefault();
+                        }}
                         onDrop={(e) => editable && onDrop(e, status, t.id)}
                         className={cn(dragId === t.id && "opacity-40")}
                       >

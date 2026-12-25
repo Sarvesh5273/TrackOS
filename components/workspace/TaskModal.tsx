@@ -20,6 +20,7 @@ import {
   STATUS_LABELS,
   TASK_SIZES,
   TASK_STATUSES,
+  canChangeTaskStatus,
   effectiveSplit,
   equalSplit,
   formatTaskRef,
@@ -149,7 +150,7 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
         const patch: Record<string, unknown> = {};
         if (title.trim() !== current.title) patch.title = title.trim();
         if ((description.trim() || null) !== (current.description || null)) patch.description = description.trim() || null;
-        if (status !== current.status) patch.status = status;
+        if (canChangeStatus && status !== current.status) patch.status = status;
         if (category !== current.category) patch.category = category;
         if (size !== current.size) patch.size = size;
         if ((dueDate || null) !== (current.due_date || null)) patch.dueDate = dueDate || null;
@@ -231,6 +232,9 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
   const draftError = editingSplit && current ? validateSplit(current.assignee_ids, splitDraft) : null;
   const proposal = current?.split_proposal || null;
   const iAmAssignee = !!current?.assignee_ids.includes(currentUserId);
+  const canChangeStatus = isNew
+    ? editable
+    : editable && !!current && canChangeTaskStatus(current, { userId: currentUserId, isLeader, canEdit });
   const verified = current ? isTaskVerified(current, verifyingTaskLinks(current, linked).length) : false;
   const confirmedByMe = !!current?.confirmed_by?.includes(currentUserId);
   const canDelete = !!current && editable && (isLeader || current.created_by === currentUserId);
@@ -302,12 +306,16 @@ export default function TaskModal({ ctx, task, defaultStatus = "todo", linked, o
         </Field>
 
         <div className="grid sm:grid-cols-3 gap-4">
-          <Field label="Status" htmlFor="task-status">
+          <Field
+            label="Status"
+            htmlFor="task-status"
+            hint={editable && !isNew && !canChangeStatus ? "Only the leader or a current assignee can change status." : undefined}
+          >
             <select
               id="task-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              disabled={!editable}
+              disabled={!canChangeStatus}
               className={inputClass}
             >
               {TASK_STATUSES.map((s) => (

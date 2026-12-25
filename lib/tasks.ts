@@ -170,6 +170,15 @@ export function sameSplit(a: Split, b: Split): boolean {
 // ============================================
 // Status helpers
 // ============================================
+/** Only the project leader or a current assignee may change a task's status. */
+export function canChangeTaskStatus(
+  task: Pick<Task, "assignee_ids">,
+  actor: { userId: string; isLeader: boolean; canEdit: boolean }
+): boolean {
+  if (!actor.canEdit) return false;
+  return actor.isLeader || (task.assignee_ids || []).includes(actor.userId);
+}
+
 export function isOverdue(task: Pick<Task, "status" | "due_date">, now = new Date()): boolean {
   if (!task.due_date || task.status === "done") return false;
   const due = new Date(`${task.due_date}T23:59:59`);

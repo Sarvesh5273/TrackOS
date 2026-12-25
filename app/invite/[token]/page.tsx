@@ -6,8 +6,8 @@ import Link from "next/link";
 import {
   AlertCircle,
   CheckCircle2,
-  Github,
   Loader2,
+  LogIn,
   Users,
   UserPlus,
   ShieldCheck,
@@ -107,20 +107,20 @@ export default function InvitePage() {
       <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="card p-10 max-w-md w-full text-center">
           <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center mx-auto mb-4">
-            <Github className="w-7 h-7 text-coral-500" />
+            <LogIn className="w-7 h-7 text-coral-500" />
           </div>
           <h2 className="text-xl font-bold mb-2">Sign in to accept</h2>
           <p className="text-muted mb-6">
             {invite?.inviter?.name || invite?.inviter?.email || "Someone"} invited you to join{" "}
             <span className="font-semibold text-foreground">{invite?.workspace?.name}</span>. Sign in
-            with GitHub to accept the invitation.
+            with GitHub or an email magic link to accept the invitation.
           </p>
           <Link
             href={`/login?redirect=/invite/${token}`}
             className="btn-coral w-full inline-flex items-center justify-center gap-2 text-sm"
           >
-            <Github className="w-4 h-4" />
-            Sign in with GitHub to accept
+            <LogIn className="w-4 h-4" />
+            Sign in to accept
           </Link>
         </div>
       </div>
