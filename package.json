@@ -2,10 +2,14 @@
   "name": "teamtrack-ai",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "test": "node --test tests/*.test.cjs",
+    "test:integration": "node tests/integration/run.cjs",
     "start": "next start",
     "lint": "next lint",
     "db:types": "supabase gen types typescript --project-id $SUPABASE_PROJECT_ID --schema public > types/supabase.ts"

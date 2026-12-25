@@ -4,6 +4,8 @@ A lightweight task board for student and small teams. Plan work in **To do → I
 
 ## Local setup
 
+Requires Node.js 22 or newer (the Supabase client doesn't run on Node 20).
+
 1. Install dependencies: `npm install`
 2. Create a Supabase project and set the following in `.env.local`:
 
@@ -43,7 +45,7 @@ Optional server settings:
 
 - `GEMINI_API_KEY`: enables AI task suggestions and optional digest/report summaries. Without it, the board and reports still work.
 - `GEMINI_MODEL`: override the configured model in `lib/ai.ts`.
-- `GITHUB_WEBHOOK_SECRET`: required if using GitHub webhooks; configure the same secret on the repository webhook. Manual sync works without webhooks.
+- `GITHUB_WEBHOOK_SECRET`: required if using GitHub webhooks; configure the same secret on the repository webhook. Manual sync works without webhooks. For a private repository, push events also need a token saved on the project or `GITHUB_TOKEN`, because commit details are read from the API.
 - `GITHUB_TOKEN`: optional server token for GitHub API access. Alternatively, leaders can connect their repository with a token.
 - `REPORT_SIGNING_SECRET`: recommended for sealing published reports. If absent, a key is derived from the service-role key; changing either secret will make older signatures unverifiable.
 
@@ -56,14 +58,17 @@ Optional server settings:
 3. Connect GitHub if desired. Mention a task key such as `APP-12` in commits or PRs; synced work by an assignee can back up a completed task. A merged PR with `closes APP-12` can move it to Done.
 4. Copy a weekly update, then generate a provisional contribution report. Teammates can raise review issues; the leader publishes a versioned public report after reviewing it.
 
-Reports are **estimates, not grades or a substitute for discussion**. Work that cannot be attributed to a teammate counts for no one. Self-reported tasks have a lower verification weight than eligible GitHub-backed or teammate-confirmed tasks. The public report shows task titles, names, shares and unresolved issues; GitHub details are shown only for explicitly public repositories and non-sensitive items.
+Reports are **estimates, not grades or a substitute for discussion**. Work that cannot be attributed to a teammate counts for no one. Reviewers are read-only and aren't scored. A former member's share of a task isn't given to anyone else. Self-reported tasks have a lower verification weight than eligible GitHub-backed or teammate-confirmed tasks. The public report shows task titles, names, shares and unresolved issues; GitHub details are shown only for explicitly public repositories and non-sensitive items.
 
 ## Checks
 
 ```bash
-npm test       # core task-credit and public-data rules
+npm test       # task-credit, public-data and product-rule tests (no database)
 npm run lint   # Next.js lint
 npm run build  # production compilation and route checks
+npm run test:integration   # API, authorization and database tests (needs Docker)
 ```
+
+The integration tests start a disposable local Supabase, apply the SQL files listed in `tests/integration/schema-order.txt`, build the app against it and stub GitHub and Gemini. They don't use your `.env` values or a hosted project. The database is reset on every run. Stop it afterwards with `npx supabase stop --workdir tests/integration --no-backup`. The run rebuilds `.next` with local settings, so rebuild before deploying from the same folder.
 
 Core code: `components/workspace/` (board and tabs), `app/api/workspaces/[id]/` (authorized routes), `lib/scoring/engine.ts` (credit calculation), `lib/reports/` (report snapshots and seal), and `supabase/migrations/` (database changes).
