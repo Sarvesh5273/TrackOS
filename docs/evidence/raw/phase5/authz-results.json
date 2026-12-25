@@ -1,0 +1,2263 @@
+{
+  "executed": 240,
+  "passed": 240,
+  "failed": 0,
+  "cases": [
+    {
+      "group": "role-matrix",
+      "endpoint": "GET workspace",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET workspace",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET workspace",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET workspace",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET workspace",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET workspace",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace settings",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace settings",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace settings",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace settings",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace settings",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace settings",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace brief",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace brief",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace brief",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace brief",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace brief",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT workspace brief",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE workspace",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE workspace",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE workspace",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE workspace",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE workspace",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE workspace",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET tasks",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET tasks",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET tasks",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET tasks",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET tasks",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET tasks",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST tasks",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST tasks",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST tasks",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST tasks",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST tasks",
+      "kind": "edit",
+      "actor": "member",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST tasks",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH task",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH task",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH task",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH task",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH task",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH task",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task (creator or leader)",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task (creator or leader)",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task (creator or leader)",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task (creator or leader)",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task (creator or leader)",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task (creator or leader)",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task split",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task split",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task split",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task split",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task split",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task split",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task confirm",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task confirm",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task confirm",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task confirm",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task confirm",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task confirm",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task confirm",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task confirm",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task confirm",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task confirm",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task confirm",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE task confirm",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET task history",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET task history",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET task history",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET task history",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET task history",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET task history",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET members",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET members",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET members",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET members",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET members",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET members",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE member",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE member",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE member",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE member",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE member",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE member",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST invite",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST invite",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST invite",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST invite",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST invite",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST invite",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET reports",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET reports",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET reports",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET reports",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET reports",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET reports",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report",
+      "kind": "edit",
+      "actor": "member",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET report",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET report",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET report",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET report",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET report",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET report",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH report",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH report",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH report",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH report",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH report",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PATCH report",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE report",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE report",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE report",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE report",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE report",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE report",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST publish",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST publish",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST publish",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST publish",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST publish",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST publish",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report summary",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report summary",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report summary",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report summary",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report summary",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST report summary",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET disputes",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET disputes",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET disputes",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET disputes",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET disputes",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET disputes",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST dispute",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST dispute",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST dispute",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST dispute",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST dispute",
+      "kind": "edit",
+      "actor": "member",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST dispute",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 201,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute resolve",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute resolve",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute resolve",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute resolve",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute resolve",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute resolve",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute withdraw own",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute withdraw own",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute withdraw own",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute withdraw own",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute withdraw own",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "PUT dispute withdraw own",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST evidence confirm",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST evidence confirm",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST evidence confirm",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST evidence confirm",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST evidence confirm",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST evidence confirm",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET integrations",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET integrations",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET integrations",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET integrations",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET integrations",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET integrations",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST integrations",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST integrations",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST integrations",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST integrations",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST integrations",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST integrations",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE integration",
+      "kind": "leader",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE integration",
+      "kind": "leader",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE integration",
+      "kind": "leader",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE integration",
+      "kind": "leader",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE integration",
+      "kind": "leader",
+      "actor": "member",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "DELETE integration",
+      "kind": "leader",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST sync",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST sync",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST sync",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST sync",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST sync",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST sync",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task suggestions",
+      "kind": "edit",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task suggestions",
+      "kind": "edit",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task suggestions",
+      "kind": "edit",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task suggestions",
+      "kind": "edit",
+      "actor": "reviewer",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task suggestions",
+      "kind": "edit",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST task suggestions",
+      "kind": "edit",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET digest",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET digest",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET digest",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET digest",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET digest",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "GET digest",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST digest summary",
+      "kind": "read",
+      "actor": "anonymous",
+      "status": 401,
+      "expected": "401",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST digest summary",
+      "kind": "read",
+      "actor": "outsider",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST digest summary",
+      "kind": "read",
+      "actor": "otherLeader",
+      "status": 403,
+      "expected": "403",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST digest summary",
+      "kind": "read",
+      "actor": "reviewer",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST digest summary",
+      "kind": "read",
+      "actor": "member",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "role-matrix",
+      "endpoint": "POST digest summary",
+      "kind": "read",
+      "actor": "leader",
+      "status": 200,
+      "expected": "2xx",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "task PATCH with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "task DELETE with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "task split with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "task confirm with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "task unconfirm with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "member DELETE with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "report GET with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "report PATCH with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "report DELETE with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "report publish with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "report summary with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "dispute PUT with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "evidence confirm with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "integration DELETE with a foreign id",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "task history with a foreign id returns nothing",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "cross-project",
+      "endpoint": "cannot assign a non-member to a task",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "object-rule",
+      "endpoint": "a member cannot delete someone else's task",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "object-rule",
+      "endpoint": "a member who is not on a task cannot change its split",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "object-rule",
+      "endpoint": "nobody can confirm their own task",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "object-rule",
+      "endpoint": "a member cannot withdraw another person's issue",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "object-rule",
+      "endpoint": "the leader cannot be removed",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "profile and project endpoints reject anonymous callers",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "profile returns only the caller's own data",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "profile update changes only the caller",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "project list contains only the caller's projects",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "creating a project makes the caller its leader",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "accepting an invite grants exactly the invited role, once",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "a reviewer cannot use a member invite to upgrade their role",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "global",
+      "endpoint": "an expired invite is rejected",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "invite lookup returns only the fields the invite page shows",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "a reviewer invite can be looked up and accepted as reviewer",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "a revoked invite link stops resolving, even after it was opened",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "an expired invite can't be looked up",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "an unpublished report is not public",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "a published report is public and contains no email addresses",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "group": "public",
+      "endpoint": "the webhook rejects missing and wrong signatures",
+      "pass": true,
+      "problems": []
+    }
+  ]
+}

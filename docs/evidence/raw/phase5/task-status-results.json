@@ -1,0 +1,203 @@
+{
+  "executed": 16,
+  "passed": 16,
+  "failed": 0,
+  "cases": [
+    {
+      "group": "status-deny",
+      "case": "unassigned member (Bob) cannot move Alice's task from todo to done",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "unassigned member (Bob) cannot move Alice's task from todo to in_progress",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "unassigned member (Bob) cannot move leader's task to done",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "unassigned member (Bob) cannot reopen Alice's done task or clear confirmations",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "unassigned member cannot combine self-assignment and status change in one PATCH",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "unassigned member cannot apply partial edits alongside a denied status change",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "unassigned third member (Charlie) cannot change status on a shared Alice+Bob task",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "non-leader member cannot change status on an unassigned task",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "reviewer (Rita) remains read-only and cannot change or reopen task status",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Reviewers can view the project but can't change it.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-deny",
+      "case": "outsider and anonymous callers cannot change task status",
+      "pass": true,
+      "observed": {
+        "status": 401,
+        "error": "Please sign in first.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-unchanged",
+      "case": "unassigned member cannot edit non-status fields on another person's task under Phase 5 rules",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "group": "status-allow",
+      "case": "assigned member (Alice) can move her own task through todo -> in_progress -> done and reopen",
+      "pass": true,
+      "observed": {
+        "statuses": [
+          200,
+          200,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "group": "status-allow",
+      "case": "leader (even when unassigned) can change and reopen any task's status, including unassigned tasks",
+      "pass": true,
+      "observed": {
+        "statuses": [
+          200,
+          200,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "group": "status-allow",
+      "case": "shared task: both assignees (Alice and Bob) and leader can move and reopen it",
+      "pass": true,
+      "observed": {
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "group": "confirm-preserved",
+      "case": "unassigned member (Bob) can still confirm/unconfirm Alice's done task while blocked from status edits",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false,
+        "confirmStatuses": [
+          200,
+          403,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "group": "report-former-member",
+      "case": "removing Bob keeps raw task points, active shares and former-member share in private and public reports",
+      "pass": true,
+      "observed": {
+        "v1": {
+          "alice": 56,
+          "bob": 24,
+          "leader": 20
+        },
+        "v2": {
+          "alice": 73.68,
+          "leader": 26.32,
+          "formerMemberShare": 24,
+          "seal": "valid"
+        }
+      },
+      "problems": []
+    }
+  ]
+}

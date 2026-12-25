@@ -1,0 +1,131 @@
+{
+  "executed": 15,
+  "passed": 15,
+  "failed": 0,
+  "oversizedItems": 100000,
+  "cases": [
+    {
+      "case": "oversized new project categories is rejected without validating each item",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "ms": 12,
+        "requestBytes": 300075,
+        "error": "categories: Up to 6 categories"
+      },
+      "problems": []
+    },
+    {
+      "case": "oversized project settings categories is rejected without validating each item",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "ms": 13,
+        "requestBytes": 300016,
+        "error": "categories: Up to 6 categories"
+      },
+      "problems": []
+    },
+    {
+      "case": "oversized task split is rejected without validating each item",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "ms": 54,
+        "requestBytes": 1088920,
+        "error": "split: Up to 10 people per task"
+      },
+      "problems": []
+    },
+    {
+      "case": "oversized task assignees is rejected without validating each item",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "ms": 12,
+        "requestBytes": 400017,
+        "error": "assigneeIds: Up to 10 people per task"
+      },
+      "problems": []
+    },
+    {
+      "case": "oversized bulk task creation is rejected without validating each item",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "ms": 12,
+        "requestBytes": 300011,
+        "error": "tasks: Add up to 30 tasks at once"
+      },
+      "problems": []
+    },
+    {
+      "case": "oversized profile roles is rejected without validating each item",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "ms": 8,
+        "requestBytes": 300019,
+        "error": "declaredRoles: Up to 5 roles"
+      },
+      "problems": []
+    },
+    {
+      "case": "eleven assignees get the existing message",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "error": "assigneeIds: Up to 10 people per task"
+      },
+      "problems": []
+    },
+    {
+      "case": "thirty-one tasks get the existing message",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "an empty task list is still rejected",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "oversized categories of the wrong type get a 400, not a 500",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "seven categories are rejected",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "all six categories are accepted",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "thirty tasks can be created at once",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "a two-person split can be proposed",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    },
+    {
+      "case": "five profile roles are accepted",
+      "pass": true,
+      "observed": {},
+      "problems": []
+    }
+  ]
+}

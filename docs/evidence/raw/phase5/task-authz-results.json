@@ -1,0 +1,208 @@
+{
+  "executed": 17,
+  "passed": 17,
+  "failed": 0,
+  "cases": [
+    {
+      "rule": "R1",
+      "case": "two-step self-assignment -> status bypass on Alice's task is blocked",
+      "pass": true,
+      "observed": {
+        "step1Status": 403,
+        "step2Status": 403,
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R1",
+      "case": "member cannot self-assign onto an unassigned task through PATCH (even alone)",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R1",
+      "case": "current assignee cannot add, replace, or remove assignees on their own or shared task",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader can change a task's assignees.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R1",
+      "case": "combined valid ordinary edit + unauthorized reassignment is rejected atomically",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader can change a task's assignees.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R1",
+      "case": "leader can assign unassigned tasks and reassign existing tasks (clearing splits & confirmations)",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "error": "Tasks can only be assigned to project members (not reviewers).",
+        "rowsChanged": false,
+        "leaderStatuses": [
+          200,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "rule": "R2/R4",
+      "case": "unassigned member cannot edit any field on another person's task or an unassigned task",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader or a current assignee can edit this task.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R4",
+      "case": "current assignee cannot change size or category (alone or combined with ordinary edits)",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader can change a task's category.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R2/R4",
+      "case": "current assignee can edit ordinary fields, move, and reopen their own and shared tasks",
+      "pass": true,
+      "observed": {
+        "statuses": [
+          200,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "rule": "R4",
+      "case": "leader can change size and category on existing tasks (clearing confirmations)",
+      "pass": true,
+      "observed": {
+        "status": 200
+      },
+      "problems": []
+    },
+    {
+      "rule": "R3",
+      "case": "non-leader member can create self-assigned, unassigned open, and self-assigned done (self-reported) tasks",
+      "pass": true,
+      "observed": {
+        "created": [
+          201,
+          201,
+          201,
+          201
+        ]
+      },
+      "problems": []
+    },
+    {
+      "rule": "R3",
+      "case": "non-leader member cannot assign others, create shared tasks, or log unassigned done tasks",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Only the project leader can assign other teammates or create shared tasks.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R3",
+      "case": "mixed valid/invalid bulk task creation by non-leader inserts zero rows",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Members can only log a completed task when it is assigned to themselves.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "R3",
+      "case": "leader can create tasks for others, shared tasks, and bulk tasks; reviewer/outsider cannot create",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "You're not a member of this project.",
+        "rowsChanged": false,
+        "leaderCreated": 3
+      },
+      "problems": []
+    },
+    {
+      "rule": "R5",
+      "case": "completed tasks may only be deleted by the leader (even if member created and owns it)",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Reviewers can view the project but can't change it.",
+        "rowsChanged": false,
+        "leaderDeleteStatus": 200
+      },
+      "problems": []
+    },
+    {
+      "rule": "R5",
+      "case": "open task deletion: creator can delete own self-assigned/unassigned task, but not another person's assigned task",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Reviewers can view the project but can't change it.",
+        "rowsChanged": false,
+        "allowedDeletes": [
+          200,
+          200,
+          200
+        ]
+      },
+      "problems": []
+    },
+    {
+      "rule": "security",
+      "case": "cross-project task IDs are rejected with 404 and zero DB changes across both projects",
+      "pass": true,
+      "observed": {
+        "status": 404,
+        "error": "Task not found.",
+        "rowsChanged": false
+      },
+      "problems": []
+    },
+    {
+      "rule": "preserved",
+      "case": "consensual shared-credit splits, peer confirmations, and sealed published reports keep working",
+      "pass": true,
+      "observed": {
+        "status": 403,
+        "error": "Reviewers can view the project but can't change it.",
+        "rowsChanged": false,
+        "seal": "valid"
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "executed": 30,
+  "passed": 30,
+  "failed": 0,
+  "cases": [
+    {
+      "area": "project page",
+      "size": 500,
+      "pass": true,
+      "observed": {
+        "expectedItems": 500,
+        "returnedItems": 500,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "report",
+      "size": 500,
+      "pass": true,
+      "observed": {
+        "expectedItems": 500,
+        "countedItems": 500,
+        "expectedMemberShare": 34.03,
+        "memberShare": 34.03
+      },
+      "problems": []
+    },
+    {
+      "area": "weekly digest",
+      "size": 500,
+      "pass": true,
+      "observed": {
+        "expectedItems": 500,
+        "countedItems": 500
+      },
+      "problems": []
+    },
+    {
+      "area": "repeated sync",
+      "size": 500,
+      "pass": true,
+      "observed": {
+        "firstStatus": 200,
+        "firstNew": 500,
+        "secondStatus": 200,
+        "secondNew": 0,
+        "storedRows": 500,
+        "duplicateRows": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "project page",
+      "size": 999,
+      "pass": true,
+      "observed": {
+        "expectedItems": 999,
+        "returnedItems": 999,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "report",
+      "size": 999,
+      "pass": true,
+      "observed": {
+        "expectedItems": 999,
+        "countedItems": 999,
+        "expectedMemberShare": 33.95,
+        "memberShare": 33.95
+      },
+      "problems": []
+    },
+    {
+      "area": "weekly digest",
+      "size": 999,
+      "pass": true,
+      "observed": {
+        "expectedItems": 999,
+        "countedItems": 999
+      },
+      "problems": []
+    },
+    {
+      "area": "repeated sync",
+      "size": 999,
+      "pass": true,
+      "observed": {
+        "firstStatus": 200,
+        "firstNew": 999,
+        "secondStatus": 200,
+        "secondNew": 0,
+        "storedRows": 999,
+        "duplicateRows": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "project page",
+      "size": 1000,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1000,
+        "returnedItems": 1000,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "report",
+      "size": 1000,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1000,
+        "countedItems": 1000,
+        "expectedMemberShare": 34.01,
+        "memberShare": 34.01
+      },
+      "problems": []
+    },
+    {
+      "area": "weekly digest",
+      "size": 1000,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1000,
+        "countedItems": 1000
+      },
+      "problems": []
+    },
+    {
+      "area": "repeated sync",
+      "size": 1000,
+      "pass": true,
+      "observed": {
+        "firstStatus": 200,
+        "firstNew": 1000,
+        "secondStatus": 200,
+        "secondNew": 0,
+        "storedRows": 1000,
+        "duplicateRows": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "project page",
+      "size": 1001,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1001,
+        "returnedItems": 1001,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "report",
+      "size": 1001,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1001,
+        "countedItems": 1001,
+        "expectedMemberShare": 33.98,
+        "memberShare": 33.98
+      },
+      "problems": []
+    },
+    {
+      "area": "weekly digest",
+      "size": 1001,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1001,
+        "countedItems": 1001
+      },
+      "problems": []
+    },
+    {
+      "area": "repeated sync",
+      "size": 1001,
+      "pass": true,
+      "observed": {
+        "firstStatus": 200,
+        "firstNew": 1001,
+        "secondStatus": 200,
+        "secondNew": 0,
+        "storedRows": 1001,
+        "duplicateRows": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "project page",
+      "size": 1500,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1500,
+        "returnedItems": 1500,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "report",
+      "size": 1500,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1500,
+        "countedItems": 1500,
+        "expectedMemberShare": 33.94,
+        "memberShare": 33.94
+      },
+      "problems": []
+    },
+    {
+      "area": "weekly digest",
+      "size": 1500,
+      "pass": true,
+      "observed": {
+        "expectedItems": 1500,
+        "countedItems": 1500
+      },
+      "problems": []
+    },
+    {
+      "area": "repeated sync",
+      "size": 1500,
+      "pass": true,
+      "observed": {
+        "firstStatus": 200,
+        "firstNew": 1500,
+        "secondStatus": 200,
+        "secondNew": 0,
+        "storedRows": 1500,
+        "duplicateRows": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "project page",
+      "size": 3000,
+      "pass": true,
+      "observed": {
+        "expectedItems": 2000,
+        "returnedItems": 2000,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "report",
+      "size": 3000,
+      "pass": true,
+      "observed": {
+        "expectedItems": 3000,
+        "countedItems": 3000,
+        "expectedMemberShare": 33.92,
+        "memberShare": 33.92
+      },
+      "problems": []
+    },
+    {
+      "area": "weekly digest",
+      "size": 3000,
+      "pass": true,
+      "observed": {
+        "expectedItems": 3000,
+        "countedItems": 3000
+      },
+      "problems": []
+    },
+    {
+      "area": "repeated sync",
+      "size": 3000,
+      "pass": true,
+      "observed": {
+        "firstStatus": 200,
+        "firstNew": 3000,
+        "secondStatus": 200,
+        "secondNew": 0,
+        "storedRows": 3000,
+        "duplicateRows": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "tasks (board, project list, report)",
+      "size": 1001,
+      "pass": true,
+      "observed": {
+        "expectedTasks": 1001,
+        "boardTasks": 1001,
+        "projectListDone": 1001,
+        "reportDone": 1001,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "tasks (board, project list, report)",
+      "size": 1500,
+      "pass": true,
+      "observed": {
+        "expectedTasks": 1500,
+        "boardTasks": 1500,
+        "projectListDone": 1500,
+        "reportDone": 1500,
+        "duplicates": 0
+      },
+      "problems": []
+    },
+    {
+      "area": "project list (number of projects)",
+      "size": 100,
+      "pass": true,
+      "observed": {
+        "status": 200,
+        "returned": 100
+      },
+      "problems": []
+    },
+    {
+      "area": "project list (number of projects)",
+      "size": 150,
+      "pass": true,
+      "observed": {
+        "status": 200,
+        "returned": 150
+      },
+      "problems": []
+    },
+    {
+      "area": "project list (number of projects)",
+      "size": 250,
+      "pass": true,
+      "observed": {
+        "status": 200,
+        "returned": 250
+      },
+      "problems": []
+    },
+    {
+      "area": "project list (number of projects)",
+      "size": 400,
+      "pass": true,
+      "observed": {
+        "status": 200,
+        "returned": 400
+      },
+      "problems": []
+    }
+  ]
+}
