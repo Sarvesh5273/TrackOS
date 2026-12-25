@@ -90,5 +90,6 @@ export function publicScoringLogic(logic: ReportScoringLogic): ReportScoringLogi
     period: logic.period,
     summary: logic.summary,
     openIssues: logic.openIssues,
+    formerMemberShare: logic.formerMemberShare,
   };
 }

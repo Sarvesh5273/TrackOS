@@ -52,7 +52,8 @@ function calculateQualityFactor(item: ScoringEvidenceItem): number {
     case "provider_verified":
       return 1.0;
     case "collaborator_confirmed":
-      return 0.9;
+      // A teammate-confirmed task counts fully (see CREDIT_RULES)
+      return item.source === "task" ? 1.0 : 0.9;
     case "manual_submitted":
       return 0.7;
     case "disputed":
@@ -211,6 +212,17 @@ export function calculateContributionScores(input: ScoringInput): ScoringOutput 
     totalWeightedScore += weightedScore;
   });
 
+  // Weight held by people who aren't scored (e.g. former members). Their work stays
+  // in the category totals above, so it isn't handed to anyone else.
+  let allWeightedScore = 0;
+  normalizedMemberCategoryValues.forEach((catMap) => {
+    Object.entries(categoryWeights).forEach(([category, weight]) => {
+      allWeightedScore += (Number(weight) || 0) * (catMap.get(category as ContributionCategory) || 0);
+    });
+  });
+  const nonMemberShare =
+    allWeightedScore > 0 ? Math.round(((allWeightedScore - totalWeightedScore) / allWeightedScore) * 10000) / 100 : 0;
+
   // Step 6: percentages
   const memberResults: MemberResult[] = members.map((member) => {
     const weightedScore = memberWeightedScores.get(member.userId) || 0;
@@ -304,6 +316,7 @@ export function calculateContributionScores(input: ScoringInput): ScoringOutput 
 
   return {
     memberResults,
+    nonMemberShare,
     overallConfidence,
     coverageWarnings,
     policyVersion: input.policyVersion,

@@ -291,6 +291,8 @@ export interface EvidenceValue {
 
 export interface ScoringOutput {
   memberResults: MemberResult[];
+  /** Percent of scored weight that belongs to nobody in `members` */
+  nonMemberShare: number;
   overallConfidence: ConfidenceLevel;
   coverageWarnings: string[];
   policyVersion?: number;

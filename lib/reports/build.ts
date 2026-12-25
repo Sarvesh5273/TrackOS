@@ -94,6 +94,8 @@ export async function generateReport(
 
   const evidence = dedupeEvidence((rawEvidence || []) as any[]);
   const memberIds = new Set(members.map((m) => m.userId));
+  const reviewerIds = new Set(members.filter((m) => m.role === "reviewer").map((m) => m.userId));
+  let reviewerItems = 0;
   const resolve = createActorResolver(members);
   const tasksByNumber = new Map<number, Task>(tasks.map((t) => [t.number, t] as [number, Task]));
   const links = linkEvidenceToTasks(
@@ -119,9 +121,17 @@ export async function generateReport(
       e.actor_id && memberIds.has(e.actor_id)
         ? { userId: e.actor_id as string, confidence: Number(e.attribution_confidence) || 1 }
         : resolve(e.actor_username, e.actor_email);
-    const actorId = resolved?.userId || null;
-    const collaboratorIds = resolveCoAuthors(resolve, meta.coAuthors).filter((id) => id !== actorId);
+    const authorId = resolved?.userId || null;
+    const coAuthorIds = resolveCoAuthors(resolve, meta.coAuthors).filter((id) => id !== authorId);
     const isBot = Boolean(e.is_bot_generated) || isBotActor(e.actor_username);
+
+    // Reviewers aren't scored, so their part never dilutes anyone else's
+    const actorId = authorId && !reviewerIds.has(authorId) ? authorId : null;
+    const collaboratorIds = coAuthorIds.filter((id) => !reviewerIds.has(id));
+    if (!actorId && collaboratorIds.length === 0 && (authorId || coAuthorIds.length > 0)) {
+      reviewerItems++;
+      continue;
+    }
 
     // Credit follows the task: linked work by an assignee uses the task's split
     let shares: { userId: string; share: number }[] | undefined;
@@ -131,9 +141,8 @@ export async function generateReport(
       for (const n of refs) {
         const task = tasksByNumber.get(n);
         if (task && task.assignee_ids.includes(actorId) && task.assignee_ids.length > 1) {
-          shares = Object.entries(effectiveSplit(task))
-            .filter(([userId]) => memberIds.has(userId))
-            .map(([userId, pct]) => ({ userId, share: pct / 100 }));
+          // Former members keep their share; scoring credits it to nobody
+          shares = Object.entries(effectiveSplit(task)).map(([userId, pct]) => ({ userId, share: pct / 100 }));
           sharedVia = formatTaskRef(key, n);
           break;
         }
@@ -180,9 +189,7 @@ export async function generateReport(
     const verification: SnapshotTask["verification"] =
       linked.length > 0 ? "github" : verified ? "teammate" : "self_reported";
     const split = effectiveSplit(task);
-    const shares = Object.entries(split)
-      .filter(([userId]) => memberIds.has(userId))
-      .map(([userId, pct]) => ({ userId, share: pct / 100 }));
+    const shares = Object.entries(split).map(([userId, pct]) => ({ userId, share: pct / 100 }));
     const points = SIZE_POINTS[task.size] || 2;
     const ref = formatTaskRef(key, task.number);
     const completedAt = task.completed_at || task.updated_at;
@@ -220,6 +227,7 @@ export async function generateReport(
         userId,
         name: nameOf.get(userId) || "Former member",
         share,
+        ...(memberIds.has(userId) ? {} : { former: true }),
       })),
       completedAt,
       verified,
@@ -319,6 +327,23 @@ export async function generateReport(
         }
   );
 
+  if (output.nonMemberShare > 0) {
+    integrity.push({
+      id: "former_members",
+      label: "Former members",
+      status: "info",
+      detail: `${output.nonMemberShare}% of scored work belongs to former members and is credited to no one. The percentages divide the rest.`,
+    });
+  }
+  if (reviewerItems > 0) {
+    integrity.push({
+      id: "reviewers",
+      label: "Reviewers",
+      status: "info",
+      detail: `${reviewerItems} item${reviewerItems === 1 ? "" : "s"} by reviewers ${reviewerItems === 1 ? "is" : "are"} listed as activity and not scored.`,
+    });
+  }
+
   const scoringLogic: ReportScoringLogic = {
     ...output.scoringLogic,
     rules: CREDIT_RULES,
@@ -331,7 +356,9 @@ export async function generateReport(
       openTasks: tasks.filter((t) => t.status !== "done").length,
       unattributedItems,
       manualItems: evidence.filter((e) => e.source === "manual").length,
+      reviewerItems,
     },
+    formerMemberShare: output.nonMemberShare,
     period: { start: workspace.start_date || null, end: workspace.end_date || null },
     generatedBy,
     summary: null,
