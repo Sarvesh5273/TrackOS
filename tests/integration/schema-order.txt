@@ -7,3 +7,4 @@ supabase/invite_policies.sql
 supabase/migrations/20260910_add_project_brief.sql
 supabase/migrations/20260930_task_board.sql
 supabase/migrations/20260930_lock_down_rls.sql
+supabase/migrations/20261225_restrict_invite_lookup.sql

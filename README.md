@@ -24,9 +24,10 @@ Requires Node.js 22 or newer (the Supabase client doesn't run on Node 20).
    - `supabase/invite_policies.sql`
    - `supabase/migrations/20260910_add_project_brief.sql`
    - `supabase/migrations/20260930_task_board.sql`
-   - `supabase/migrations/20260930_lock_down_rls.sql` **last**
+   - `supabase/migrations/20260930_lock_down_rls.sql`
+   - `supabase/migrations/20261225_restrict_invite_lookup.sql` **last**
 
-   For an existing project with the base schema and invites already installed, only apply migrations you haven't run. Do **not** re-run `invite_policies.sql` after the RLS lockdown: its old policies would reopen direct access to pending invitations. The app accesses project data through authorized Next.js API routes; anonymous/authenticated direct table access is denied by RLS.
+   For an existing project with the base schema and invites already installed, only apply migrations you haven't run. Do **not** re-run `invite_policies.sql` after the RLS lockdown: its old policies would reopen direct access to pending invitations, and its grant would let browsers call the invite lookup function again. If it is re-run, apply the two later migrations again. The app accesses project data through authorized Next.js API routes; anonymous/authenticated direct table access is denied by RLS.
 
 4. Enable GitHub sign-in in Supabase Auth (configure its callback URL), then run `npm run dev`.
 

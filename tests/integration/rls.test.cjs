@@ -103,18 +103,26 @@ for (const role of ["anon", "authenticated"]) {
   }
 }
 
-// Known open finding, not fixed in this change. Reported as "todo" so it stays visible
-// without failing the suite. The fix is a grant change on the database.
+// The invite lookup function is for the server only (migration 20261225_restrict_invite_lookup).
 for (const role of ["anon", "authenticated"]) {
-  test(`${role} cannot read an inviter's full email through the invite lookup function`, { todo: "open finding" }, async () => {
+  record(`${role} cannot call the invite lookup function directly`, async () => {
     const token = require("node:crypto").randomUUID();
     await insert("memberships", {
       workspace_id: project.id, user_id: null, role: "member", invitation_state: "pending",
       invitation_token: token, invitation_expires_at: new Date(Date.now() + 86400000).toISOString(),
     });
-    const { data } = await clientFor(role).rpc("get_invite_by_token", { p_token: token });
-    const exposed = data?.inviter_email === users.leader.email;
-    env.writeResults(`rpc-${role}.json`, { role, fullEmailReturned: exposed });
-    assert.equal(exposed, false, "full email address returned to a browser role");
+    // Control: the token is valid, so a denial below is due to permissions
+    const control = await service.rpc("get_invite_by_token", { p_token: token });
+    assert.equal(control.error, null);
+    assert.equal(control.data?.workspace_id, project.id);
+
+    const before = await current("memberships");
+    const { data, error } = await clientFor(role).rpc("get_invite_by_token", { p_token: token });
+    const fullEmailReturned = JSON.stringify(data ?? null).includes(users.leader.email);
+    env.writeResults(`rpc-${role}.json`, { role, errorCode: error?.code ?? null, dataReturned: data != null, fullEmailReturned });
+    assert.equal(error?.code, "42501", "expected permission denied");
+    assert.equal(data, null);
+    assert.equal(fullEmailReturned, false);
+    assert.deepEqual(await current("memberships"), before);
   });
 }
