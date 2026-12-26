@@ -2,11 +2,15 @@
 
 ![TrackOS — Who gets credit for shared work? Task cards connect to a contribution report.](docs/media/trackos.webp)
 
-**When Bob leaves the team, who gets his 1.2 points?** In the Phase 5 demo, nobody does. Alice keeps her 2.8 points, yet her share climbs from **56% to 73.7%**.
+**When Bob leaves the team, who gets his 1.2 points?** In the local Phase 5 demo, nobody does. Alice keeps her 2.8 points, yet her share of **active-member credit** rises from **56% to 73.7%**.
 
 TrackOS helps small teams divide credit for shared tasks. Teammates can confirm completed work or link it to GitHub commits and pull requests. The board turns that evidence into a draft contribution report, so the team can flag missing work or challenge a split before the leader publishes it.
 
-> **Production** runs [`main` at `63403c9`](https://github.com/Sarvesh5273/TrackOS/tree/63403c9c04e3708af0ea50bc28a0427a89db20c9). The [Phase 5 review branch](https://github.com/Sarvesh5273/TrackOS/tree/phase-5/task-authorization-rules) remains unmerged. Vercel deployed [`3480a6b`](https://github.com/Sarvesh5273/TrackOS/commit/3480a6b7daf75119aa58e3e2a29221d05eb9b49c) to Preview only. That Preview has since been retired. The demo and test results below come from local runs of the Phase 5 application at [`1243ad1`](https://github.com/Sarvesh5273/TrackOS/commit/1243ad161b9e01f12549775bc29b40e2ee854573).
+**[Open the live TrackOS app](https://track-os-pearl.vercel.app/)** · Production application code [`63403c9`](https://github.com/Sarvesh5273/TrackOS/tree/63403c9c04e3708af0ea50bc28a0427a89db20c9)
+
+> **Local Phase 5 evidence** · [**1,000 → 3,000 rows counted**](#the-report-stopped-at-1000-rows) in the same 3,000-row synthetic dataset. [448 recorded scenarios passed · 279 grouped test blocks passed](#what-the-tests-count)
+
+The [Phase 5 review branch](https://github.com/Sarvesh5273/TrackOS/tree/phase-5/task-authorization-rules) remains unmerged. The demo and tests ran locally at [`1243ad1`](https://github.com/Sarvesh5273/TrackOS/commit/1243ad161b9e01f12549775bc29b40e2ee854573). Vercel deployed [`3480a6b`](https://github.com/Sarvesh5273/TrackOS/commit/3480a6b7daf75119aa58e3e2a29221d05eb9b49c) to Preview only. That Preview has since been retired.
 
 [Walkthrough](#one-shared-task-two-reports) · [Engineering](#engineering-notes) · [Architecture](#architecture) · [Run locally](#run-locally) · [Evidence report](https://github.com/Sarvesh5273/TrackOS/blob/3480a6b7daf75119aa58e3e2a29221d05eb9b49c/docs/evidence/EVIDENCE_REPORT.md)
 
